@@ -1,0 +1,61 @@
+/* No blur of its own: it sits on the sidebar, which is already glass */
+.link {
+  composes: smoothCorners from '../styles/surfaces.module.css';
+  --corner: var(--radius-card);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  width: var(--size-sidebar-content);
+  height: var(--size-control-md);
+  /* Figma measures padding from the outside of the border, CSS from the inside */
+  padding-left: calc(var(--space-md) - var(--stroke-default));
+  padding-right: calc(var(--space-lg) - var(--stroke-default));
+  border: var(--stroke-default) solid var(--color-glass-item-border);
+  background-color: var(--color-glass-item);
+  font-family: var(--type-body-lg-family);
+  font-size: var(--type-body-lg-size);
+  font-weight: var(--type-body-lg-weight);
+  line-height: var(--type-body-lg-line-height);
+  letter-spacing: var(--type-body-lg-tracking);
+  text-decoration: none;
+  transition:
+    background-color var(--hover-duration),
+    color var(--hover-duration);
+}
+
+.internal {
+  color: var(--color-text-primary);
+}
+
+.external {
+  color: var(--color-text-on-glass);
+}
+
+/* Takes the spare width, which pushes the arrow to the far edge */
+.label {
+  flex: 1;
+}
+
+.compact {
+  width: var(--size-control-md);
+  padding-right: 0;
+}
+
+.link[aria-current='page'] {
+  border-color: var(--color-glass-item-active-border);
+  background-color: var(--color-glass-item-active);
+}
+
+/* Only for devices with a real hover, so it doesn't stick after a tap */
+@media (hover: hover) {
+  .link:hover {
+    background-color: var(--color-glass-item-hover);
+    color: var(--color-text-primary);
+  }
+}
+
+/* Pulled inwards so it covers the border, as in Figma */
+.link:focus-visible {
+  outline-offset: calc(var(--stroke-focus) * -1);
+}

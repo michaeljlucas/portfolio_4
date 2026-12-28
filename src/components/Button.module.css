@@ -1,0 +1,27 @@
+.button {
+  composes: control from '../styles/surfaces.module.css';
+  height: var(--size-control-md);
+  /* Figma measures padding from the outside of the border, CSS from the inside */
+  padding: 0 calc(var(--space-lg) - var(--stroke-default));
+  color: var(--color-text-primary);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line-height);
+  letter-spacing: var(--type-label-tracking);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--hover-duration);
+}
+
+/* Only for devices with a real hover, so it doesn't stick after a tap */
+@media (hover: hover) {
+  .button:hover {
+    background-color: var(--color-glass-item-hover);
+  }
+}
+
+/* Pulled inwards so it covers the border, as in Figma */
+.button:focus-visible {
+  outline-offset: calc(var(--stroke-focus) * -1);
+}

@@ -1,5 +1,10 @@
 /* Base styles for the whole site. Every value comes from tokens.css. */
 
+:root {
+  /* How long a color takes to change on hover */
+  --hover-duration: 150ms;
+}
+
 /* Width includes padding and border, so a 300px box is really 300px wide */
 *,
 *::before,
@@ -31,4 +36,14 @@ textarea {
 :focus-visible {
   outline: var(--stroke-focus) solid var(--color-border-focus);
   outline-offset: var(--space-xs);
+}
+
+/* Hides text on screen but keeps it for screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

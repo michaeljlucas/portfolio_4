@@ -1,9 +1,7 @@
+import { ComponentStates } from './dev/ComponentStates'
+
 function App() {
-  return (
-    <main>
-      <p>Michael Lucas</p>
-    </main>
-  )
+  return <ComponentStates />
 }
 
 export default App

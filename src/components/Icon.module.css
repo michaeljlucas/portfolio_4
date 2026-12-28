@@ -1,0 +1,5 @@
+/* Each SVG brings its own size and draws in the color of the text around it */
+.icon {
+  display: flex;
+  flex: none;
+}
