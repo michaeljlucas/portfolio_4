@@ -6,6 +6,7 @@ import './styles/tokens.css'
 import './styles/global.css'
 import App from './App.tsx'
 import { CaseStudy } from './features/case-study/CaseStudy'
+import { ProjectWheel } from './features/wheel/ProjectWheel'
 import { Home } from './pages/Home'
 import { NotFound } from './pages/NotFound'
 
@@ -16,6 +17,8 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <Home /> },
       { path: '/work/:slug', element: <CaseStudy /> },
+      // Temporary, while the wheel is being built
+      { path: '/wheel', element: <ProjectWheel /> },
       { path: '*', element: <NotFound /> },
     ],
   },

@@ -1,5 +1,12 @@
 /** How the wheel feels. Tuned by hand in the prototype; see reference/prototype. */
 export const wheel = {
+  /** Height divided by width. The videos are 960 x 880. */
+  cardRatio: 880 / 960,
+  /** The most of the view a card may fill, 0 to 1 */
+  cardMaxWidth: 0.8,
+  cardMaxHeight: 0.68,
+  /** Canvas pixels for each CSS px, at most. More costs a lot and is hard to see. */
+  maxSharpness: 2,
   /** Card corner radius in px. Drawn as a smooth curve that reaches twice this far. */
   cornerRadius: 32,
   /** Strength of the light behind the cards, 0 to 1 */
