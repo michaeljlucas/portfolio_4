@@ -1,0 +1,68 @@
+/*
+  How the wheel moves: numbers in, numbers out. No drawing, no React, no browser.
+  Positions are counted in cards: 2 is the third card, 2.5 is halfway to the next.
+  Energy is built up by scrolling. Bend goes from 0 (flat) to 1 (full wheel).
+*/
+import { wheel } from '../../config/wheel'
+
+/** A frame never counts for more than this many seconds, however long the browser was away */
+const LONGEST_FRAME = 0.05
+
+/** Closer to flat than anyone could see */
+const FLAT_ENOUGH = 0.001
+
+/**
+ * Keeps an offset within half a turn, so the list loops.
+ * With 6 cards, 5 steps ahead becomes 1 step back.
+ */
+export function wrap(offset: number, count: number) {
+  const half = count / 2
+  // In JavaScript -1 % 6 is -1. Adding count and using % again makes it 5.
+  const turned = (((offset + half) % count) + count) % count
+  return turned - half
+}
+
+/** Which card to settle on. Direction is 1, -1, or 0 for simply the nearest. */
+export function snapTarget(position: number, direction: number) {
+  return Math.round(position + direction * wheel.snapLean)
+}
+
+/** Stores scrolling as energy, up to a limit. Amount is in cards, either direction. */
+export function addScroll(energy: number, amount: number) {
+  const limit = wheel.scrollForFullWheel * wheel.energyLimit
+  return Math.min(limit, energy + Math.abs(amount))
+}
+
+/** Lets energy drain away. dt is the time since the last frame, in seconds. */
+export function fadeEnergy(energy: number, dt: number, settling: boolean) {
+  const rate = settling ? wheel.energyFadeSettling : wheel.energyFade
+  return energy * Math.exp(-rate * dt)
+}
+
+/** Turns energy into how far the wheel should bend, from 0 to 1 */
+export function targetBend(energy: number) {
+  const share = Math.min(1, energy / wheel.scrollForFullWheel)
+  // An S-shaped curve: slow to start, slow to finish
+  const smooth = share * share * (3 - 2 * share)
+  return wheel.gentleStart * smooth + (1 - wheel.gentleStart) * share
+}
+
+/**
+ * Moves the bend one frame closer to its target, like a spring that never bounces.
+ * One part pulls toward the target, the other slows it down as it gets there.
+ */
+export function stepBend(bend: number, speed: number, target: number, dt: number) {
+  const time = Math.min(LONGEST_FRAME, dt)
+  const stiffness = target > bend ? wheel.curlSpeed : wheel.flattenSpeed
+  const pull = stiffness * stiffness * (target - bend)
+  const drag = 2 * stiffness * speed
+
+  const nextSpeed = speed + (pull - drag) * time
+  const nextBend = bend + nextSpeed * time
+
+  // A spring gets closer forever. Stopping it lets the wheel stop drawing.
+  const still = Math.abs(nextBend) < FLAT_ENOUGH && Math.abs(nextSpeed) < FLAT_ENOUGH * 10
+  if (target < FLAT_ENOUGH && still) return { bend: 0, speed: 0 }
+
+  return { bend: nextBend, speed: nextSpeed }
+}

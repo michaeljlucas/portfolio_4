@@ -18,6 +18,19 @@ export const wheel = {
   settleDelay: 140,
   /** Higher flattens faster */
   flattenSpeed: 6.5,
+  /** Higher curls faster */
+  curlSpeed: 9,
+  /** How many px the cards move for each px of scroll */
+  scrollSpeed: 1.5,
+  /** Extra push toward the next card when settling, in cards. Small scrolls still move on. */
+  snapLean: 0.35,
+  /** Most energy scrolling can store. 1 is just enough for the full wheel. */
+  energyLimit: 1.35,
+  /** How fast energy fades while scrolling, and once it is settling on a card */
+  energyFade: 0.8,
+  energyFadeSettling: 1.5,
+  /** 0 bends evenly with energy. Higher keeps slow scrolling flatter. */
+  gentleStart: 0.7,
   /** Opening a project, in seconds */
   openDuration: 1.15,
   closeDuration: 0.85,
