@@ -1,0 +1,34 @@
+/* Base styles for the whole site. Every value comes from tokens.css. */
+
+/* Width includes padding and border, so a 300px box is really 300px wide */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-body-line-height);
+  letter-spacing: var(--type-body-tracking);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Browsers don't pass the page font on to these by default */
+button,
+input,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* Shows when someone moves by keyboard, but not on a mouse click */
+:focus-visible {
+  outline: var(--stroke-focus) solid var(--color-border-focus);
+  outline-offset: var(--space-xs);
+}
