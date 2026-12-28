@@ -12,3 +12,12 @@
 .canvas:active {
   cursor: grabbing;
 }
+
+/* Temporary, with the slider */
+.slider {
+  position: fixed;
+  right: var(--space-xl);
+  bottom: var(--space-xl);
+  display: flex;
+  gap: var(--space-md);
+}

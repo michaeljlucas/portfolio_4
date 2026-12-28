@@ -7,6 +7,10 @@ export const wheel = {
   cardMaxHeight: 0.68,
   /** Space between cards on the strip, in px */
   cardGap: 24,
+  /** Slices each card is cut into, so it can curve. Too few and you see corners. */
+  cardSlices: 72,
+  /** How far away the viewer is, in px. Closer makes the depth more dramatic. */
+  viewerDistance: 1500,
   /** Canvas pixels for each CSS px, at most. More costs a lot and is hard to see. */
   maxSharpness: 2,
   /** Card corner radius in px. Drawn as a smooth curve that reaches twice this far. */

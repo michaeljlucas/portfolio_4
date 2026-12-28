@@ -1,9 +1,9 @@
 /*
   Draws the wheel on a canvas with WebGL. No React in here.
-  WebGL only draws triangles, so a card is two triangles with a picture on them.
+  WebGL only draws triangles, so a card is a ladder of thin ones with a picture on them.
 */
 import { wheel } from '../../config/wheel'
-import { follow, snapTarget, wrap } from './motion'
+import { curvature, follow, snapTarget, wrap } from './motion'
 import { fragmentShader, vertexShader } from './shaders'
 
 /** Turns the text of one shader into a program part the graphics card can run */
@@ -60,7 +60,7 @@ function clamp(value: number, min: number, max: number) {
 
 /**
  * Starts the wheel on the canvas, with one card for each image.
- * Returns a function that stops and cleans up, or null if this browser has no WebGL.
+ * Call stop to clean up. Returns null if this browser has no WebGL.
  */
 export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[]) {
   const gl = canvas.getContext('webgl2')
@@ -70,19 +70,27 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
 
   const program = createProgram(gl)
   gl.useProgram(program)
+  // Never let a far pixel cover a near one. A card can curl right round behind itself.
+  gl.enable(gl.DEPTH_TEST)
   const cardSize = gl.getUniformLocation(program, 'cardSize')
   const cardOffset = gl.getUniformLocation(program, 'cardOffset')
   const viewSize = gl.getUniformLocation(program, 'viewSize')
+  const curve = gl.getUniformLocation(program, 'curvature')
+  gl.uniform1f(gl.getUniformLocation(program, 'viewerDistance'), wheel.viewerDistance)
 
-  // The four corners of a card. In this order WebGL can make two triangles of them.
-  // Every card uses the same four, moved to a different place.
-  const corners = new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5])
-  const cornerBuffer = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuffer)
-  gl.bufferData(gl.ARRAY_BUFFER, corners, gl.STATIC_DRAW)
-  const corner = gl.getAttribLocation(program, 'corner')
-  gl.enableVertexAttribArray(corner)
-  gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0)
+  // Points down the left and right edges of a card, like the ends of a ladder's rungs.
+  // Every card uses the same ones, moved to a different place.
+  const points: number[] = []
+  for (let slice = 0; slice <= wheel.cardSlices; slice++) {
+    const y = slice / wheel.cardSlices - 0.5
+    points.push(-0.5, y, 0.5, y)
+  }
+  const pointBuffer = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, pointBuffer)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STATIC_DRAW)
+  const point = gl.getAttribLocation(program, 'point')
+  gl.enableVertexAttribArray(point)
+  gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0)
 
   const cards = imageAddresses.map((address) => {
     const card = { texture: createTexture(gl), ready: false }
@@ -110,6 +118,8 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   /** Where the strip is, and where it is heading, in cards */
   let position = 0
   let target = 0
+  /** 0 is flat, 1 is the full wheel */
+  let bend = 0
   /** Which way the last scroll went: 1 is down, -1 is up */
   let direction = 0
   /** True once scrolling has stopped and a card has been chosen */
@@ -123,18 +133,22 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   function draw() {
     if (!gl) return
     gl.viewport(0, 0, canvas.width, canvas.height)
-    gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.uniform2f(viewSize, view.width, view.height)
     gl.uniform2f(cardSize, card.width, card.height)
+    gl.uniform1f(curve, curvature(bend, cards.length * spacing))
 
-    cards.forEach(({ texture, ready }, index) => {
-      const offset = wrap(index - position, cards.length) * spacing
-      const onScreen = Math.abs(offset) < (view.height + card.height) / 2
-      if (!ready || !onScreen) return
-      gl.uniform1f(cardOffset, offset)
+    // Paint the far cards first. Soft edges, coming in part 6, need what's behind them in place.
+    const farToNear = cards
+      .map((card, index) => ({ ...card, offset: wrap(index - position, cards.length) }))
+      .filter(({ ready }) => ready)
+      .sort((a, b) => Math.abs(b.offset) - Math.abs(a.offset))
+
+    for (const { texture, offset } of farToNear) {
+      gl.uniform1f(cardOffset, offset * spacing)
       gl.bindTexture(gl.TEXTURE_2D, texture)
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-    })
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, (wheel.cardSlices + 1) * 2)
+    }
   }
 
   // ---------- The loop: once per screen refresh, but only while something moves ----------
@@ -233,13 +247,22 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   })
   resizeObserver.observe(canvas)
 
-  return function stop() {
+  /** Temporary, for the slider. Scrolling takes over in part 4. */
+  function setBend(value: number) {
+    bend = value
+    wake()
+  }
+
+  function stop() {
+    if (!gl) return
     stopped = true
     cancelAnimationFrame(nextFrame)
     listeners.abort()
     resizeObserver.disconnect()
     for (const { texture } of cards) gl.deleteTexture(texture)
-    gl.deleteBuffer(cornerBuffer)
+    gl.deleteBuffer(pointBuffer)
     gl.deleteProgram(program)
   }
+
+  return { setBend, stop }
 }

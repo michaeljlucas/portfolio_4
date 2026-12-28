@@ -76,3 +76,12 @@ export function stepBend(bend: number, speed: number, target: number, dt: number
 
   return { bend: nextBend, speed: nextSpeed }
 }
+
+/**
+ * How sharply the strip curves: 0 is flat, and 1 / radius closes it into a circle.
+ * The strip's length is the circle's edge, which is 2 x pi x radius.
+ */
+export function curvature(bend: number, stripLength: number) {
+  const radius = stripLength / (2 * Math.PI)
+  return (bend * wheel.curl) / radius
+}

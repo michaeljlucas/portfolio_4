@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { wheel } from '../../config/wheel'
-import { addScroll, fadeEnergy, follow, snapTarget, stepBend, targetBend, wrap } from './motion'
+import { addScroll, curvature, fadeEnergy, follow, snapTarget, stepBend, targetBend, wrap } from './motion'
 
 const FRAME = 1 / 60
 const fullWheel = wheel.scrollForFullWheel
@@ -136,6 +136,22 @@ describe('targetBend', () => {
   test('fast scrolling reaches the full wheel', () => {
     // Ten notches in half a second
     expect(mostBendWhile(10, 0.25, 0.05)).toBeCloseTo(1)
+  })
+})
+
+describe('curvature', () => {
+  const stripLength = 5 * 720
+
+  test('no bend is perfectly flat', () => {
+    expect(curvature(0, stripLength)).toBe(0)
+  })
+
+  test('a full bend turns the whole strip through exactly one circle', () => {
+    expect(curvature(1, stripLength) * stripLength).toBeCloseTo(2 * Math.PI * wheel.curl)
+  })
+
+  test('half a bend turns it through half as much', () => {
+    expect(curvature(0.5, stripLength)).toBeCloseTo(curvature(1, stripLength) / 2)
   })
 })
 
