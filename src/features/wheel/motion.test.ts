@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { wheel } from '../../config/wheel'
-import { addScroll, fadeEnergy, snapTarget, stepBend, targetBend, wrap } from './motion'
+import { addScroll, fadeEnergy, follow, snapTarget, stepBend, targetBend, wrap } from './motion'
 
 const FRAME = 1 / 60
 const fullWheel = wheel.scrollForFullWheel
@@ -73,6 +73,24 @@ describe('snapTarget', () => {
   test('with no direction it settles on the nearest card', () => {
     expect(snapTarget(3.4, 0)).toBe(3)
     expect(snapTarget(3.6, 0)).toBe(4)
+  })
+})
+
+describe('follow', () => {
+  test('moves part of the way toward the target', () => {
+    const position = follow(2, 3, FRAME, false)
+    expect(position).toBeGreaterThan(2)
+    expect(position).toBeLessThan(3)
+  })
+
+  test('is quicker while scrolling than while settling', () => {
+    expect(follow(2, 3, FRAME, false)).toBeGreaterThan(follow(2, 3, FRAME, true))
+  })
+
+  test('lands exactly on the target, so the wheel can stop drawing', () => {
+    let position = 2
+    for (let i = 0; i < 180; i++) position = follow(position, 3, FRAME, true)
+    expect(position).toBe(3)
   })
 })
 

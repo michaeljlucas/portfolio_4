@@ -8,6 +8,9 @@ import { wheel } from '../../config/wheel'
 /** A frame never counts for more than this many seconds, however long the browser was away */
 const LONGEST_FRAME = 0.05
 
+/** Closer to the target than anyone could see: under half a px, in cards */
+const CLOSE_ENOUGH = 0.0004
+
 /** Closer to flat than anyone could see */
 const FLAT_ENOUGH = 0.001
 
@@ -25,6 +28,13 @@ export function wrap(offset: number, count: number) {
 /** Which card to settle on. Direction is 1, -1, or 0 for simply the nearest. */
 export function snapTarget(position: number, direction: number) {
   return Math.round(position + direction * wheel.snapLean)
+}
+
+/** Moves the position one frame closer to its target: quick at first, then easing in */
+export function follow(position: number, target: number, dt: number, settling: boolean) {
+  const speed = settling ? wheel.followSpeedSettling : wheel.followSpeed
+  const next = target + (position - target) * Math.exp(-speed * dt)
+  return Math.abs(target - next) < CLOSE_ENOUGH ? target : next
 }
 
 /** Stores scrolling as energy, up to a limit. Amount is in cards, either direction. */

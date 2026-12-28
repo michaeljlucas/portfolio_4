@@ -8,7 +8,8 @@ export function ProjectWheel() {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const stop = createWheel(ref.current!, readyProjects[0].poster)
+    const images = readyProjects.map((project) => project.poster)
+    const stop = createWheel(ref.current!, images)
     return () => stop?.()
   }, [])
 

@@ -5,6 +5,8 @@ export const wheel = {
   /** The most of the view a card may fill, 0 to 1 */
   cardMaxWidth: 0.8,
   cardMaxHeight: 0.68,
+  /** Space between cards on the strip, in px */
+  cardGap: 24,
   /** Canvas pixels for each CSS px, at most. More costs a lot and is hard to see. */
   maxSharpness: 2,
   /** Card corner radius in px. Drawn as a smooth curve that reaches twice this far. */
@@ -29,6 +31,15 @@ export const wheel = {
   curlSpeed: 9,
   /** How many px the cards move for each px of scroll */
   scrollSpeed: 1.5,
+  /** The same for each px of dragging */
+  dragSpeed: 1.6,
+  /** The most one scroll event counts for, in px. Some mice send huge ones. */
+  maxScrollStep: 240,
+  /** How many cards the strip may be asked to jump ahead of what you see */
+  maxLead: 2.5,
+  /** How closely the cards follow your scrolling, and how gently they settle */
+  followSpeed: 13,
+  followSpeedSettling: 5.2,
   /** Extra push toward the next card when settling, in cards. Small scrolls still move on. */
   snapLean: 0.35,
   /** Most energy scrolling can store. 1 is just enough for the full wheel. */
