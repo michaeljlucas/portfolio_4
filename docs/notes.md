@@ -17,7 +17,7 @@ The bigger list of what's needed before launch is at the end of `build-brief.md`
 
 ## Résumé and project text
 
-- [ ] **Résumé PDF.** Take out private contact details before the first commit, because the repo is public. Fix the punctuation typos in the summary and the 2023 to 2025 Bitcentral job.
+- [ ] **Résumé PDF.** Contact details are in it on purpose for now. Decide before launch whether the phone number stays. Fix the punctuation typos in the summary and the 2023 to 2025 Bitcentral job.
 - [ ] **360 Estates camera count.** The résumé says the rig started with 12 GoPros. The case study in `src/data/projects.ts` says 20, then 8, then 3. Make them agree.
 
 ## Fonts

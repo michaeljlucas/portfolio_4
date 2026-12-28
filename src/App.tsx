@@ -1,11 +1,17 @@
+import { Outlet, ScrollRestoration } from 'react-router'
 import { Sidebar } from './components/Sidebar'
-import { ComponentStates } from './dev/ComponentStates'
+import styles from './App.module.css'
 
+/** The parts that stay on every page. Outlet is where the current page goes. */
 function App() {
   return (
     <>
       <Sidebar />
-      <ComponentStates />
+      <main className={styles.main}>
+        <Outlet />
+      </main>
+      {/* New pages start at the top, and Back returns to where you were */}
+      <ScrollRestoration />
     </>
   )
 }

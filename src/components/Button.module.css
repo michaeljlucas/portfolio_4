@@ -1,5 +1,7 @@
 .button {
   composes: control from '../styles/surfaces.module.css';
+  display: inline-flex;
+  align-items: center;
   height: var(--size-control-md);
   /* Figma measures padding from the outside of the border, CSS from the inside */
   padding: 0 calc(var(--space-lg) - var(--stroke-default));
@@ -9,6 +11,7 @@
   font-weight: var(--type-label-weight);
   line-height: var(--type-label-line-height);
   letter-spacing: var(--type-label-tracking);
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--hover-duration);

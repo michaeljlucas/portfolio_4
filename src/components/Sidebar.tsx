@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { NavLink as RouterLink } from 'react-router'
 import { sidebar } from '../config/sidebar'
 import { links } from '../data/links'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -72,11 +73,11 @@ export function Sidebar() {
         if (!stillInside && !hovered) changeAfter(0, false)
       }}
     >
-      <a className={styles.profile} href="/">
+      <RouterLink className={styles.profile} to="/">
         <img className={styles.photo} src="/images/me.jpg" width="36" height="36" alt="" />
         <span className={expanded || phone ? reveal.shown : reveal.hidden}>michael lucas</span>
         <span className="visually-hidden">, all projects</span>
-      </a>
+      </RouterLink>
       {links
         .filter((link) => !link.hidden)
         .map((link) => (

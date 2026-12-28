@@ -440,3 +440,6 @@ export const projects: Project[] = [
     status: "draft",
   },
 ]
+
+/** What the site shows. Drafts stay out until their status changes. */
+export const readyProjects = projects.filter((project) => project.status === 'ready')
