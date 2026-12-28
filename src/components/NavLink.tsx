@@ -1,5 +1,6 @@
 import { Icon, type IconName } from './Icon'
 import styles from './NavLink.module.css'
+import reveal from '../styles/reveal.module.css'
 
 type NavLinkProps = {
   icon: IconName
@@ -15,6 +16,7 @@ type NavLinkProps = {
 
 export function NavLink({ type, icon, label, href, compact, current }: NavLinkProps) {
   const external = type === 'external'
+  const fade = compact ? reveal.hidden : reveal.shown
 
   return (
     <a
@@ -25,9 +27,15 @@ export function NavLink({ type, icon, label, href, compact, current }: NavLinkPr
       aria-current={current ? 'page' : undefined}
     >
       <Icon name={icon} />
-      <span className={compact ? 'visually-hidden' : styles.label}>{label}</span>
-      {external && <span className="visually-hidden">(opens in a new tab)</span>}
-      {external && !compact && <Icon name="arrow-out" />}
+      <span className={`${styles.label} ${fade}`}>{label}</span>
+      {external && (
+        <>
+          <span className="visually-hidden">(opens in a new tab)</span>
+          <span className={fade}>
+            <Icon name="arrow-out" />
+          </span>
+        </>
+      )}
     </a>
   )
 }

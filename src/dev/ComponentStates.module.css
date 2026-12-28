@@ -2,7 +2,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xl);
-  padding: var(--page-margin);
+  padding: var(--space-96);
 }
 
 .plain,

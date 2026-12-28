@@ -3,6 +3,8 @@
 :root {
   /* How long a color takes to change on hover */
   --hover-duration: 150ms;
+  /* The sidebar opening: starts fast, then eases to a stop */
+  --slide: 460ms cubic-bezier(0.22, 0.9, 0.24, 1);
 }
 
 /* Width includes padding and border, so a 300px box is really 300px wide */
@@ -46,4 +48,14 @@ textarea {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* For people who ask their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

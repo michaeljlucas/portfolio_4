@@ -1,0 +1,84 @@
+/*
+  There is no width here. The rows inside change width and the glass grows to fit:
+  70px closed, 326px open. It is "fixed", so it slides over the page and moves nothing.
+*/
+.sidebar {
+  composes: panel from '../styles/surfaces.module.css';
+  position: fixed;
+  z-index: 1;
+  top: var(--space-md);
+  bottom: var(--space-md);
+  left: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  box-shadow:
+    inset 0 1px 0 var(--color-glass-highlight),
+    0 12px 40px var(--color-shadow-ambient);
+}
+
+.profile {
+  composes: smoothCorners from '../styles/surfaces.module.css';
+  --corner: var(--radius-card);
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-sm);
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  /* Figma measures padding from the outside of the border, CSS from the inside */
+  padding: calc(var(--space-xs) - var(--stroke-default));
+  overflow: hidden;
+  border: var(--stroke-default) solid var(--color-glass-item-active-border);
+  background-color: var(--color-glass-item-active);
+  color: var(--color-text-primary);
+  font-family: var(--type-body-lg-family);
+  font-size: var(--type-body-lg-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-body-lg-line-height);
+  letter-spacing: var(--type-body-lg-tracking);
+  text-decoration: none;
+  transition:
+    width var(--slide),
+    background-color var(--hover-duration);
+}
+
+.expanded .profile {
+  width: var(--size-sidebar-content);
+}
+
+.photo {
+  composes: smoothCorners from '../styles/surfaces.module.css';
+  --corner: var(--radius-inset);
+  flex: none;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  object-fit: cover;
+}
+
+@media (hover: hover) {
+  .profile:hover {
+    background-color: var(--color-glass-item-hover);
+  }
+}
+
+.profile:focus-visible {
+  outline-offset: calc(var(--stroke-focus) * -1);
+}
+
+/* Phones: a bar across the top, with the name always showing */
+@media (max-width: 640px) {
+  .sidebar {
+    right: var(--space-md);
+    bottom: auto;
+    flex-direction: row;
+    padding: var(--space-sm);
+  }
+
+  .profile {
+    flex: 1;
+    width: auto;
+  }
+}

@@ -4,6 +4,7 @@
   --corner: var(--radius-card);
   position: relative;
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-lg);
   width: var(--size-sidebar-content);
@@ -11,6 +12,8 @@
   /* Figma measures padding from the outside of the border, CSS from the inside */
   padding-left: calc(var(--space-md) - var(--stroke-default));
   padding-right: calc(var(--space-lg) - var(--stroke-default));
+  /* Cuts off the label while the link is narrow */
+  overflow: hidden;
   border: var(--stroke-default) solid var(--color-glass-item-border);
   background-color: var(--color-glass-item);
   font-family: var(--type-body-lg-family);
@@ -20,6 +23,7 @@
   letter-spacing: var(--type-body-lg-tracking);
   text-decoration: none;
   transition:
+    width var(--slide),
     background-color var(--hover-duration),
     color var(--hover-duration);
 }
@@ -39,7 +43,6 @@
 
 .compact {
   width: var(--size-control-md);
-  padding-right: 0;
 }
 
 .link[aria-current='page'] {

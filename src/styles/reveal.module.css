@@ -1,0 +1,20 @@
+/*
+  Text that fades in as the sidebar opens and out as it closes.
+  Hidden text is only see-through, so screen readers still read it.
+*/
+.shown {
+  white-space: nowrap;
+  /* Waits a moment, so there is room for the text before it appears */
+  transition:
+    opacity 280ms 100ms,
+    transform var(--slide);
+}
+
+.hidden {
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(calc(var(--space-sm) * -1));
+  transition:
+    opacity 120ms,
+    transform var(--slide);
+}
