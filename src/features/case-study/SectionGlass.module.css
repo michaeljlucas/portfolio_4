@@ -15,7 +15,7 @@
     height: calc(var(--section-top) + var(--size-control-md) + var(--fade));
     padding-top: var(--section-top);
     background: var(--color-glass-surface);
-    /* Dimmed, so the purple name stays readable over a white picture */
+    /* Dimmed, so the section's name stays readable over a white picture */
     backdrop-filter: blur(26px) saturate(1.7) brightness(0.4);
     /* A mask shows the glass where it is black and hides it where it is transparent.
        For a solid bottom edge, delete this line and set --fade to 0px. */

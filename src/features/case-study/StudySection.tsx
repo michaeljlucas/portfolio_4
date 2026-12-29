@@ -4,6 +4,7 @@ import { Facts } from './Facts'
 import { Picture } from './Picture'
 import { SectionHeader } from './SectionHeader'
 import { sectionId } from './sectionId'
+import { Tile } from './Tile'
 import styles from './StudySection.module.css'
 
 /** One part of the story: a heading, a few sentences, and whatever backs it up */
@@ -27,14 +28,8 @@ export function StudySection({ section, sections }: { section: Section; sections
 
       {section.insight && (
         <dl className={styles.insight}>
-          <div>
-            <dt className={styles.saw}>What I saw</dt>
-            <dd className={styles.text}>{section.insight.saw}</dd>
-          </div>
-          <div>
-            <dt className={styles.changed}>What changed</dt>
-            <dd className={styles.text}>{section.insight.changed}</dd>
-          </div>
+          <Tile label="What I saw" text={section.insight.saw} />
+          <Tile label="What changed" text={section.insight.changed} tone="white" />
         </dl>
       )}
 

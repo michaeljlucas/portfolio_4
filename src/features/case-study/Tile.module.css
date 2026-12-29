@@ -1,0 +1,51 @@
+.tile {
+  composes: smoothCorners from '../../styles/surfaces.module.css';
+  --corner: var(--radius-feature);
+  display: flex;
+  flex-direction: column;
+  /* The label stays at the top and the text at the bottom. The gap is the least they can have. */
+  justify-content: space-between;
+  gap: var(--space-3xl);
+  min-height: 232px;
+  padding: var(--space-xl);
+}
+
+.dark {
+  --label-color: var(--color-text-muted);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+}
+
+.white {
+  --label-color: var(--color-text-inverse-muted);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+
+/* The colors come from data-project, on the case study. See the end of tokens.css. */
+.project {
+  --label-color: var(--project-on-tint-muted);
+  background: var(--project-tint);
+  color: var(--project-on-tint);
+}
+
+.label {
+  color: var(--label-color);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line-height);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-line-height);
+}
+
+/* Phones: the tiles are stacked, so they only get as tall as they need */
+@media (max-width: 640px) {
+  .tile {
+    gap: var(--space-2xl);
+    min-height: 0;
+  }
+}

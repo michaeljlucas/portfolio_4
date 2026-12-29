@@ -7,6 +7,7 @@ import { Picture } from './Picture'
 import { SectionGlass } from './SectionGlass'
 import { SectionNav } from './SectionNav'
 import { StudySection } from './StudySection'
+import { Tile } from './Tile'
 import styles from './CaseStudy.module.css'
 
 /** One case study. Everything on it comes from data/projects.ts. */
@@ -18,7 +19,8 @@ export function CaseStudy({ project }: { project: Project }) {
   const facts = project.facts ?? [{ label: 'Role', text: project.role }]
 
   return (
-    <article className={styles.study}>
+    // data-project picks the pastel. See the end of tokens.css.
+    <article className={styles.study} data-project={project.slug}>
       <header className={styles.intro}>
         <ButtonLink to="/">Back to projects</ButtonLink>
 
@@ -32,11 +34,14 @@ export function CaseStudy({ project }: { project: Project }) {
 
         {project.summary ? (
           <dl className={styles.summary}>
-            {project.summary.map((part) => (
-              <div key={part.label} className={styles.part}>
-                <dt className={styles.label}>{part.label}</dt>
-                <dd className={styles.text}>{part.text}</dd>
-              </div>
+            {project.summary.map((part, index, parts) => (
+              <Tile
+                key={part.label}
+                label={part.label}
+                text={part.text}
+                // The last one is the outcome
+                tone={index === parts.length - 1 ? 'project' : 'dark'}
+              />
             ))}
           </dl>
         ) : (

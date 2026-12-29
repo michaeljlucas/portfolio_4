@@ -27,6 +27,12 @@
   --purple-600: #5146c8;
   --purple-700: #4a3fbf;
 
+  --pastel-mint: #cfe8da;
+  --pastel-sky: #cbe6f1;
+  --pastel-apricot: #f8e1bf;
+  --pastel-orchid: #ebd3e6;
+  --pastel-periwinkle: #d3daf8;
+
   --alpha-black-5: rgb(0 0 0 / 5%);
   --alpha-black-10: rgb(0 0 0 / 10%);
   --alpha-white-6: rgb(255 255 255 / 6%);
@@ -135,6 +141,7 @@
   --color-text-muted: var(--neutral-500);
   --color-text-disabled: var(--neutral-700);
   --color-text-inverse: var(--neutral-900);
+  --color-text-inverse-muted: var(--neutral-700);
   --color-text-accent: var(--purple-400);
   --color-text-on-accent: var(--neutral-0);
 
@@ -186,6 +193,7 @@
   --color-text-muted: var(--neutral-600);
   --color-text-disabled: var(--neutral-400);
   --color-text-inverse: var(--neutral-0);
+  --color-text-inverse-muted: var(--neutral-400);
   --color-text-accent: var(--purple-700);
   --color-text-on-accent: var(--neutral-0);
 
@@ -331,4 +339,34 @@
     --type-h3-line-height: var(--line-height-32);
     --type-h3-tracking: var(--tracking-tight-1);
   }
+}
+
+/*
+  Project: the pastel that belongs to each project. In Figma these are the modes of the
+  "Project" collection. Here, data-project on an element sets them for everything inside it.
+*/
+[data-project] {
+  --project-tint: var(--neutral-50);
+  --project-on-tint: var(--neutral-900);
+  --project-on-tint-muted: var(--neutral-700);
+}
+
+[data-project='create-3'] {
+  --project-tint: var(--pastel-mint);
+}
+
+[data-project='cnn-newsource'] {
+  --project-tint: var(--pastel-sky);
+}
+
+[data-project='insellerate'] {
+  --project-tint: var(--pastel-apricot);
+}
+
+[data-project='360-estates'] {
+  --project-tint: var(--pastel-orchid);
+}
+
+[data-project='insellerate-marketing'] {
+  --project-tint: var(--pastel-periwinkle);
 }

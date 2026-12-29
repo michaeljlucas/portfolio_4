@@ -29,7 +29,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-text-accent);
+  color: var(--color-text-secondary);
   font-size: var(--type-label-size);
   font-weight: var(--type-label-weight);
   line-height: var(--type-label-line-height);

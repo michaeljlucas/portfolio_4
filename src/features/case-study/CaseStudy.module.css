@@ -26,9 +26,7 @@
 
 .title,
 .description,
-.overview,
-.label,
-.text {
+.overview {
   margin: 0;
 }
 
@@ -52,33 +50,14 @@
 .summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2xl);
+  gap: var(--page-grid-gap);
   width: 100%;
   margin: 0;
 }
 
-.part {
-  display: grid;
-  align-content: start;
-  gap: var(--space-sm);
-  padding-top: var(--space-lg);
-  border-top: var(--stroke-default) solid var(--color-border-default);
-}
-
-.label {
-  color: var(--color-text-accent);
-  font-size: var(--type-label-size);
-  font-weight: var(--type-label-weight);
-  line-height: var(--type-label-line-height);
-}
-
-.text,
 .overview {
   font-size: var(--type-body-lg-size);
   line-height: var(--type-body-lg-line-height);
-}
-
-.overview {
   max-width: 720px;
   color: var(--color-text-secondary);
 }
@@ -129,6 +108,5 @@
 
   .summary {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-xl);
   }
 }

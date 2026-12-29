@@ -53,7 +53,7 @@
 }
 
 .link[aria-current]::before {
-  background: var(--color-bg-accent);
+  background: var(--project-tint);
 }
 
 /* No room beside the story, so each section has a header instead. Same width as in CaseStudy. */
