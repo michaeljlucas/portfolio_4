@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { wheel } from '../../config/wheel'
-import { addScroll, brightness, curvature, during, energyForJump, fadeEnergy, flyEase, follow, snapTarget, stepBend, stepOpenness, targetBend, wrap } from './motion'
+import { addScroll, brightness, cardsForSwipe, curvature, during, energyForJump, fadeEnergy, flyEase, follow, snapTarget, stepBend, stepOpenness, targetBend, wrap } from './motion'
 
 const FRAME = 1 / 60
 const fullWheel = wheel.scrollForFullWheel
@@ -78,19 +78,51 @@ describe('snapTarget', () => {
 
 describe('follow', () => {
   test('moves part of the way toward the target', () => {
-    const position = follow(2, 3, FRAME, false)
+    const position = follow(2, 3, FRAME, wheel.followSpeed)
     expect(position).toBeGreaterThan(2)
     expect(position).toBeLessThan(3)
   })
 
   test('is quicker while scrolling than while settling', () => {
-    expect(follow(2, 3, FRAME, false)).toBeGreaterThan(follow(2, 3, FRAME, true))
+    expect(follow(2, 3, FRAME, wheel.followSpeed)).toBeGreaterThan(
+      follow(2, 3, FRAME, wheel.followSpeedSettling),
+    )
   })
 
   test('lands exactly on the target, so the wheel can stop drawing', () => {
     let position = 2
-    for (let i = 0; i < 180; i++) position = follow(position, 3, FRAME, true)
+    for (let i = 0; i < 180; i++) position = follow(position, 3, FRAME, wheel.followSpeedSettling)
     expect(position).toBe(3)
+  })
+})
+
+describe('cardsForSwipe', () => {
+  const slow = wheel.spinSwipeSpeed - 1
+
+  test('a slow swipe moves one card, however long it is', () => {
+    expect(cardsForSwipe(60, slow)).toBe(1)
+    expect(cardsForSwipe(600, slow)).toBe(1)
+    expect(cardsForSwipe(-600, -slow)).toBe(-1)
+  })
+
+  test('stopping before letting go counts as slow', () => {
+    expect(cardsForSwipe(300, 0)).toBe(1)
+  })
+
+  test('a fast swipe spins, and a faster one goes further', () => {
+    const [fewest, most] = wheel.spinCards
+    expect(cardsForSwipe(80, wheel.spinSwipeSpeed)).toBe(fewest)
+    expect(cardsForSwipe(80, wheel.spinFullSpeed)).toBe(most)
+    expect(cardsForSwipe(-80, -99999)).toBe(-most)
+  })
+
+  test('every spin curls the wheel, and one card does not', () => {
+    expect(targetBend(energyForJump(wheel.spinCards[0]))).toBeGreaterThan(0.5)
+    expect(targetBend(energyForJump(1))).toBeLessThan(0.2)
+  })
+
+  test('a shaky tap goes nowhere, even a quick one', () => {
+    expect(cardsForSwipe(10, 5000)).toBe(0)
   })
 })
 

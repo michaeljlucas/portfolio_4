@@ -58,10 +58,23 @@ export function snapTarget(position: number, direction: number) {
 }
 
 /** Moves the position one frame closer to its target: quick at first, then easing in */
-export function follow(position: number, target: number, dt: number, settling: boolean) {
-  const speed = settling ? wheel.followSpeedSettling : wheel.followSpeed
+export function follow(position: number, target: number, dt: number, speed: number) {
   const next = target + (position - target) * Math.exp(-speed * dt)
   return Math.abs(target - next) < CLOSE_ENOUGH ? target : next
+}
+
+/**
+ * How many cards a swipe moves. A slow one moves to the next card, however long it is.
+ * A fast one spins the wheel, and the faster it is the further it goes.
+ * Moved is in px and speed in px a second. Below 0 is back up the list.
+ */
+export function cardsForSwipe(moved: number, speed: number) {
+  if (Math.abs(moved) < wheel.swipeMinDistance) return 0
+  if (Math.abs(speed) < wheel.spinSwipeSpeed) return Math.sign(moved)
+
+  const [fewest, most] = wheel.spinCards
+  const share = (Math.abs(speed) - wheel.spinSwipeSpeed) / (wheel.spinFullSpeed - wheel.spinSwipeSpeed)
+  return Math.sign(speed) * Math.round(fewest + (most - fewest) * clamp(share, 0, 1))
 }
 
 /** Stores scrolling as energy, up to a limit. Amount is in cards, either direction. */

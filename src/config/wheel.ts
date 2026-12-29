@@ -67,8 +67,22 @@ export const wheel = {
   curlSpeed: 9,
   /** How many px the cards move for each px of scroll */
   scrollSpeed: 1.5,
-  /** The same for each px of dragging */
+  /** The same for each px of dragging. One drag never pulls further than the next card. */
   dragSpeed: 1.6,
+  /** A swipe shorter than this goes back to the same card, in px */
+  swipeMinDistance: 24,
+  /** How fast the finger must be when it lifts to spin the wheel, in px a second.
+      Slower swipes move one card. Lower this to make spinning easier. */
+  spinSwipeSpeed: 700,
+  /** At this speed the wheel spins as far as it can, in px a second */
+  spinFullSpeed: 2400,
+  /** How many cards the slowest and the fastest spin go through. Keep it below the number
+      of projects, or a full turn lands on the card it started from. */
+  spinCards: [2, 4],
+  /** How quickly a spin slows down. Lower coasts for longer. */
+  spinSettleSpeed: 3.2,
+  /** The finger's speed is measured over this long before it lifts, in ms */
+  swipeWindow: 100,
   /** The most one scroll event counts for, in px. Some mice send huge ones. */
   maxScrollStep: 240,
   /** How many cards the strip may be asked to jump ahead of what you see */

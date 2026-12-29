@@ -8,6 +8,7 @@ import { createGlow } from './glow'
 import {
   addScroll,
   brightness,
+  cardsForSwipe,
   clamp,
   curvature,
   during,
@@ -155,11 +156,17 @@ export function createWheel(options: WheelOptions) {
   let direction = 0
   /** True once scrolling has stopped and a card has been chosen */
   let settling = true
+  /** How quickly it settles. A spin coasts, so it is slower. */
+  let settleSpeed: number = wheel.followSpeedSettling
   let lastScroll = 0
   /** Where the finger or mouse was last seen while dragging */
   let dragY: number | null = null
   /** How far this drag has gone, in px. Hardly at all means it was a click. */
   let dragged = 0
+  /** The card at the front when the drag began */
+  let dragStart = 0
+  /** Where the finger has been lately, and when. Its speed comes from these. */
+  let trail: { y: number; time: number }[] = []
   let paused = false
   /** When a card last moved or got a new picture. The glow needs a moment to catch up. */
   let lastChange = 0
@@ -335,8 +342,9 @@ export function createWheel(options: WheelOptions) {
     if (!settling && quiet) {
       target = snapTarget(target, direction)
       settling = true
+      settleSpeed = wheel.followSpeedSettling
     }
-    position = follow(position, target, dt, settling)
+    position = follow(position, target, dt, settling ? settleSpeed : wheel.followSpeed)
 
     energy = fadeEnergy(energy, dt, settling)
     if (settling && Math.abs(target - position) < wheel.nearlySettled) energy = 0
@@ -375,8 +383,30 @@ export function createWheel(options: WheelOptions) {
     wake()
   }
 
+  /** Pulls the strip along with the finger, at most one card. Lifting it decides the rest. */
+  function dragBy(amount: number) {
+    target = clamp(target + amount, dragStart - 1, dragStart + 1)
+    direction = Math.sign(amount)
+    settling = false
+    lastScroll = performance.now()
+    wake()
+  }
+
+  /** The finger's speed as it lifts, in px a second. Holding still first makes it slow. */
+  function swipeSpeed(now: number) {
+    const recent = trail.filter(({ time }) => now - time <= wheel.swipeWindow)
+    if (recent.length < 2) return 0
+    const first = recent[0]
+    const last = recent[recent.length - 1]
+    // Only while it moved: the moment between the last move and the lift would slow it down.
+    // At least one screen refresh, 16 ms, so two moves at once don't look impossibly fast.
+    const time = Math.max(16, last.time - first.time)
+    return ((first.y - last.y) / time) * 1000
+  }
+
   /** Goes to a position, counted in cards, without waiting for the scrolling to stop */
-  function jumpTo(next: number) {
+  function jumpTo(next: number, speed: number = wheel.followSpeedSettling) {
+    settleSpeed = speed
     energy = Math.max(energy, energyForJump(next - position))
     target = next
     settling = true
@@ -399,6 +429,7 @@ export function createWheel(options: WheelOptions) {
       target = here + wrap(index - here, cards.length)
       if (Math.abs(target - position) > 0.5) position = target
       settling = true
+      settleSpeed = wheel.followSpeedSettling
       dragY = null
       energy = 0
     }
@@ -444,6 +475,7 @@ export function createWheel(options: WheelOptions) {
     (event) => {
       dragY = event.clientY
       dragged = 0
+      trail = [{ y: event.clientY, time: event.timeStamp }]
       // Keep getting its moves, even outside the canvas
       canvas.setPointerCapture(event.pointerId)
     },
@@ -456,8 +488,16 @@ export function createWheel(options: WheelOptions) {
       if (dragY === null) return
       const moved = dragY - event.clientY
       dragY = event.clientY
+      const wasClick = dragged <= wheel.clickSlop
       dragged += Math.abs(moved)
-      if (dragged > wheel.clickSlop) scrollBy((moved * wheel.dragSpeed) / spacing)
+      trail.push({ y: event.clientY, time: event.timeStamp })
+      if (dragged <= wheel.clickSlop) return
+      if (wasClick) {
+        // The drag begins here. If the wheel was still spinning, this catches it.
+        dragStart = Math.round(position)
+        target = position
+      }
+      dragBy((moved * wheel.dragSpeed) / spacing)
     },
     { signal },
   )
@@ -465,8 +505,14 @@ export function createWheel(options: WheelOptions) {
   canvas.addEventListener(
     'pointerup',
     (event) => {
-      if (dragY === null || dragged > wheel.clickSlop) return
+      if (dragY === null) return
       dragY = null
+      if (dragged > wheel.clickSlop) {
+        const count = cardsForSwipe(trail[0].y - event.clientY, swipeSpeed(event.timeStamp))
+        const spins = Math.abs(count) > 1
+        jumpTo(dragStart + count, spins ? wheel.spinSettleSpeed : undefined)
+        return
+      }
       // A click: on the front card opens it, above or below moves one card
       const box = cardSpace.getBoundingClientRect()
       const beside = event.clientX < box.left || event.clientX > box.right
