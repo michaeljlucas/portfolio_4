@@ -13,6 +13,40 @@
   cursor: grabbing;
 }
 
+/* The text and pills step aside while a case study is open */
+.around {
+  transition: opacity 300ms;
+}
+
+.away {
+  opacity: 0;
+}
+
+/* The case study lies over the wheel and scrolls by itself, so the wheel never moves */
+.study {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  /* Reaching the end shouldn't scroll anything behind it */
+  overscroll-behavior: contain;
+  padding: var(--page-margin);
+  padding-left: var(--sidebar-left);
+  /* The wheel sets this while opening and closing */
+  opacity: var(--study-opacity, 1);
+}
+
+/* It gets the keyboard focus as a whole page, so a ring around the window says nothing */
+.study:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .study {
+    padding-top: var(--sidebar-top);
+    padding-left: var(--page-margin);
+  }
+}
+
 /* The part of the window beside the sidebar. Clicks pass through it to the canvas. */
 .area {
   position: fixed;

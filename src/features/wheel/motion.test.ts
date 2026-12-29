@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { wheel } from '../../config/wheel'
-import { addScroll, brightness, curvature, energyForJump, fadeEnergy, follow, snapTarget, stepBend, targetBend, wrap } from './motion'
+import { addScroll, brightness, curvature, during, energyForJump, fadeEnergy, flyEase, follow, snapTarget, stepBend, stepOpenness, targetBend, wrap } from './motion'
 
 const FRAME = 1 / 60
 const fullWheel = wheel.scrollForFullWheel
@@ -226,5 +226,40 @@ describe('stepBend', () => {
     const { bend } = stepBend(0, 0, 1, 30)
     expect(bend).toBeGreaterThanOrEqual(0)
     expect(bend).toBeLessThanOrEqual(1)
+  })
+})
+
+describe('opening a project', () => {
+  /** Counts the seconds until the opening gets where it is going */
+  function secondsToReach(goal: 0 | 1, duration: number) {
+    let openness: number = 1 - goal
+    let frames = 0
+    while (openness !== goal && frames < 1000) {
+      openness = stepOpenness(openness, goal, FRAME, duration)
+      frames++
+    }
+    return frames * FRAME
+  }
+
+  test('takes openDuration, and closing takes closeDuration', () => {
+    expect(secondsToReach(1, wheel.openDuration)).toBeCloseTo(wheel.openDuration, 1)
+    expect(secondsToReach(0, wheel.closeDuration)).toBeCloseTo(wheel.closeDuration, 1)
+  })
+
+  test('one very slow frame does not skip the animation', () => {
+    expect(stepOpenness(0, 1, 5, wheel.openDuration)).toBeLessThan(0.1)
+  })
+
+  test('the flight starts at 0, ends at 1 and is halfway in the middle', () => {
+    expect([flyEase(0), flyEase(0.5), flyEase(1)]).toEqual([0, 0.5, 1])
+  })
+
+  test('a part does nothing before it starts and stays finished after it ends', () => {
+    expect(during(0.2, [0.32, 0.8])).toBe(0)
+    expect(during(0.9, [0.32, 0.8])).toBe(1)
+  })
+
+  test('the card is gone before the case study is fully there', () => {
+    expect(during(wheel.cardFade[1], wheel.studyFade)).toBeLessThan(1)
   })
 })

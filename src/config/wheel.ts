@@ -91,6 +91,18 @@ export const wheel = {
   /** 0 bends evenly with energy. Higher keeps slow scrolling flatter. */
   gentleStart: 0.7,
   /** Opening a project, in seconds */
-  openDuration: 1.15,
+  openDuration: 0.7,
   closeDuration: 0.85,
+  /** Going straight to the next project: how long the old page takes to leave, in seconds */
+  nextDuration: 0.5,
+  /** How far the opened card flies toward the viewer, and its neighbors away, in px */
+  flyDistance: 880,
+  neighborRetreat: 420,
+  /** When each part fades, as [start, end] shares of the opening. Closing runs them backwards. */
+  neighborFade: [0, 0.42],
+  cardFade: [0.32, 0.8],
+  studyFade: [0.66, 1],
+  /** How much the light dims behind an open case study, and how much it grows, 0 to 1 */
+  openGlowDim: 0.6,
+  openGlowGrow: 0.5,
 } as const

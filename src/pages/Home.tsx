@@ -1,10 +1,18 @@
 import { useState } from 'react'
+import { useMatch } from 'react-router'
 import { Button } from '../components/Button'
 import { ProjectList } from '../components/ProjectList'
+import { readyProjects } from '../data/projects'
+import { CaseStudy } from '../features/case-study/CaseStudy'
 import { ProjectWheel } from '../features/wheel/ProjectWheel'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { NotFound } from './NotFound'
 import styles from './Home.module.css'
 
+/**
+ * The projects, and the case study that opens on top of them. One page handles both
+ * addresses, so the wheel is still there when a case study closes.
+ */
 export function Home() {
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [wheelFailed, setWheelFailed] = useState(false)
@@ -12,20 +20,35 @@ export function Home() {
   const [choice, setChoice] = useState<boolean | null>(null)
   const paused = choice ?? reducedMotion
 
+  // The address decides which project is open
+  const slug = useMatch('/work/:slug')?.params.slug
+  const index = readyProjects.findIndex((project) => project.slug === slug)
+  const open = index >= 0
+  const plain = reducedMotion || wheelFailed
+
+  if (slug && !open) return <NotFound />
+  // Without the wheel, a case study is simply another page
+  if (plain && open) return <CaseStudy project={readyProjects[index]} />
+
   return (
     <>
-      <h1 className="visually-hidden">Projects</h1>
+      {/* An open case study brings its own main heading */}
+      {!open && <h1 className="visually-hidden">Projects</h1>}
 
-      <div className={styles.controls}>
+      <div className={`${styles.controls} ${open ? styles.away : ''}`} inert={open}>
         <Button onClick={() => setChoice(!paused)}>
           {paused ? 'Play videos' : 'Pause videos'}
         </Button>
       </div>
 
-      {reducedMotion || wheelFailed ? (
+      {plain ? (
         <ProjectList paused={paused} />
       ) : (
-        <ProjectWheel paused={paused} onFail={() => setWheelFailed(true)} />
+        <ProjectWheel
+          paused={paused}
+          openIndex={open ? index : null}
+          onFail={() => setWheelFailed(true)}
+        />
       )}
     </>
   )

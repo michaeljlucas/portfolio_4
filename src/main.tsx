@@ -5,7 +5,6 @@ import { RouterProvider } from 'react-router/dom'
 import './styles/tokens.css'
 import './styles/global.css'
 import App from './App.tsx'
-import { CaseStudy } from './features/case-study/CaseStudy'
 import { Home } from './pages/Home'
 import { NotFound } from './pages/NotFound'
 
@@ -14,8 +13,14 @@ const router = createBrowserRouter([
   {
     element: <App />,
     children: [
-      { path: '/', element: <Home /> },
-      { path: '/work/:slug', element: <CaseStudy /> },
+      {
+        // Home shows both addresses itself, so there is nothing more to show for each
+        element: <Home />,
+        children: [
+          { path: '/', element: null },
+          { path: '/work/:slug', element: null },
+        ],
+      },
       { path: '*', element: <NotFound /> },
     ],
   },

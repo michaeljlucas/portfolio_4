@@ -24,6 +24,23 @@ export function ease(share: number) {
   return x * x * (3 - 2 * x)
 }
 
+/** Slow, then fast, then slow. Stronger than ease, for the card's flight. */
+export function flyEase(share: number) {
+  const x = clamp(share, 0, 1)
+  return x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2
+}
+
+/** How far along one part of a movement is: 0 before it starts, 1 after it ends */
+export function during(share: number, [start, end]: readonly [number, number]) {
+  return ease((share - start) / (end - start))
+}
+
+/** Moves the opening one frame closer to 0 (the wheel) or 1 (the case study) */
+export function stepOpenness(openness: number, goal: 0 | 1, dt: number, duration: number) {
+  const step = Math.min(LONGEST_FRAME, dt) / duration
+  return clamp(goal === 1 ? openness + step : openness - step, 0, 1)
+}
+
 /**
  * Keeps an offset within half a turn, so the list loops.
  * With 6 cards, 5 steps ahead becomes 1 step back.

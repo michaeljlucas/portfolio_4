@@ -10,12 +10,15 @@ import {
   brightness,
   clamp,
   curvature,
+  during,
   ease,
   energyForJump,
   fadeEnergy,
+  flyEase,
   follow,
   snapTarget,
   stepBend,
+  stepOpenness,
   targetBend,
   wrap,
 } from './motion'
@@ -35,6 +38,14 @@ type WheelOptions = {
   onChange: (front: number, settled: boolean) => void
   /** Called when the front card is clicked, or Enter is pressed */
   onOpen: (index: number) => void
+  /** Called when Escape is pressed in a case study */
+  onClose: () => void
+  /** Called when a different case study should be on the page, or none */
+  onStudyChange: (index: number | null) => void
+  /** Called while a project opens or closes, with how visible the case study is, 0 to 1 */
+  onStudyFade: (opacity: number) => void
+  /** Called when a project has finished opening */
+  onOpened: () => void
   /** Called if the graphics card gives up while the wheel is running */
   onFail: () => void
 }
@@ -54,7 +65,8 @@ const KEYS: Record<string, number> = {
  * Call stop to clean up. Returns null if this browser has no WebGL.
  */
 export function createWheel(options: WheelOptions) {
-  const { canvas, area, cardSpace, glass, media, onChange, onOpen, onFail } = options
+  const { canvas, area, cardSpace, glass, media } = options
+  const { onChange, onOpen, onClose, onStudyChange, onStudyFade, onOpened, onFail } = options
   const gl = canvas.getContext('webgl2')
   if (!gl) return null
 
@@ -84,6 +96,7 @@ export function createWheel(options: WheelOptions) {
     bend: uniform('bend'),
     brightness: uniform('brightness'),
     spill: uniform('spill'),
+    opacity: uniform('opacity'),
   }
   gl.uniform1f(uniform('viewerDistance'), wheel.viewerDistance)
 
@@ -149,6 +162,13 @@ export function createWheel(options: WheelOptions) {
   /** When a card last moved or got a new picture. The glow needs a moment to catch up. */
   let lastChange = 0
 
+  /** 0 is the wheel, 1 is a case study. Everything in the fly-through follows this number. */
+  let openness = 0
+  /** The project the address asks for, or null for the wheel */
+  let wanted: number | null = null
+  /** The project whose case study is on the page now. It changes only while out of sight. */
+  let study: number | null = null
+
   /** How many cards from the front a card is. Below 0 is above it. */
   function offsetOf(index: number) {
     return wrap(index - position, cards.length)
@@ -161,6 +181,7 @@ export function createWheel(options: WheelOptions) {
 
   /** At rest, or close enough to show the text */
   function isSettled() {
+    if (wanted !== null || openness > 0.12) return false
     return dragY === null && settling && Math.abs(target - position) < 0.04 && bend < 0.3
   }
 
@@ -180,7 +201,7 @@ export function createWheel(options: WheelOptions) {
 
   /** Only the videos near the front play, and none while paused or in a hidden tab */
   function playNearbyVideos() {
-    const canPlay = !paused && !document.hidden
+    const canPlay = !paused && !document.hidden && openness < 1
     const reach = isPhone() ? wheel.playReachPhone : wheel.playReach
     cards.forEach((card, index) => {
       card.setPlaying(canPlay && Math.abs(offsetOf(index)) < reach)
@@ -197,9 +218,13 @@ export function createWheel(options: WheelOptions) {
     // 1 at rest and 0 as a wheel. It moves the card aside for the text, and on narrow
     // screens it opens a gap for the text below.
     const flatness = ease(1 - bend)
-    const x = wheelCenter.x + (restCenter.x - wheelCenter.x) * flatness
-    const y = wheelCenter.y + (restCenter.y - wheelCenter.y) * flatness
-    glow.draw({ view, card, center: { x, y }, flatness })
+    // Opening a project brings the card to the middle of the view as it flies
+    const flight = flyEase(openness)
+    const x = (wheelCenter.x + (restCenter.x - wheelCenter.x) * flatness) * (1 - flight)
+    const y = (wheelCenter.y + (restCenter.y - wheelCenter.y) * flatness) * (1 - flight)
+    glow.draw({ view, card, center: { x, y }, flatness, flight })
+    // Behind an open case study there is only the light
+    if (openness === 1) return
 
     gl.useProgram(program)
     gl.uniform2f(uniforms.center, x, y)
@@ -220,7 +245,7 @@ export function createWheel(options: WheelOptions) {
     gl.uniform1f(uniforms.wheelDepth, (stripLength / (2 * Math.PI)) * bend)
     gl.uniform1f(uniforms.tilt, tilt)
     gl.uniform1f(uniforms.lean, tilt * wheel.lean)
-    gl.uniform1f(uniforms.pullBack, (phone ? wheel.pullBackPhone : wheel.pullBack) * bend)
+    const pullBack = (phone ? wheel.pullBackPhone : wheel.pullBack) * bend
     gl.uniform1f(uniforms.bend, bend)
 
     // Paint the far cards first. Soft edges mix with what's behind them, so it must be there.
@@ -232,6 +257,12 @@ export function createWheel(options: WheelOptions) {
     function drawCards(list: typeof farToNear) {
       if (!gl) return
       for (const { card, offset } of list) {
+        // The front card flies at the viewer. The others back away.
+        const flies = Math.abs(offset) < 0.5
+        const retreat = flies ? -wheel.flyDistance : wheel.neighborRetreat
+        const fade = during(openness, flies ? wheel.cardFade : wheel.neighborFade)
+        gl.uniform1f(uniforms.pullBack, pullBack + retreat * flight)
+        gl.uniform1f(uniforms.opacity, 1 - fade)
         gl.uniform1f(uniforms.cardOffset, offset * (spacing + textRoom * flatness))
         gl.uniform1f(uniforms.brightness, brightness(offset, cards.length, bend))
         gl.bindTexture(gl.TEXTURE_2D, card.texture)
@@ -276,6 +307,25 @@ export function createWheel(options: WheelOptions) {
     glow.update(at(first).texture, at(first + 1).texture, position - first, dt)
   }
 
+  function showStudy(index: number | null) {
+    study = index
+    onStudyChange(index)
+  }
+
+  /** One frame of opening or closing a project */
+  function stepOpening(dt: number) {
+    // Going to the next project closes this one first, so swap them once it's out of sight
+    if (openness === 0 && study !== wanted) showStudy(wanted)
+
+    const goal = wanted !== null && study === wanted ? 1 : 0
+    if (openness === goal) return
+    const closing = wanted === null ? wheel.closeDuration : wheel.nextDuration
+    openness = stepOpenness(openness, goal, dt, goal === 1 ? wheel.openDuration : closing)
+    onStudyFade(during(openness, wheel.studyFade))
+    if (openness === 1) onOpened()
+    if (openness === 0 && wanted === null) showStudy(null)
+  }
+
   function frame(now: number) {
     const dt = Math.max(0, now - lastFrame) / 1000
     lastFrame = now
@@ -292,6 +342,7 @@ export function createWheel(options: WheelOptions) {
     const next = stepBend(bend, bendSpeed, targetBend(energy), dt)
     bend = next.bend
     bendSpeed = next.speed
+    stepOpening(dt)
 
     playNearbyVideos()
     for (const card of cards) card.uploadNewFrame()
@@ -299,7 +350,8 @@ export function createWheel(options: WheelOptions) {
     draw()
     reportChange()
 
-    const atRest = settling && position === target && bend === 0
+    const opened = study === wanted && openness === (wanted === null ? 0 : 1)
+    const atRest = settling && position === target && bend === 0 && opened
     if (!atRest) lastChange = now
     const glowDone = now - lastChange > wheel.glowSettle
     nextFrame = atRest && glowDone ? 0 : requestAnimationFrame(frame)
@@ -336,6 +388,29 @@ export function createWheel(options: WheelOptions) {
     jumpTo(here + wrap(index - here, cards.length))
   }
 
+  /** Opens a project, or closes it with null. It animates, unless the wheel hasn't started yet. */
+  function setOpen(index: number | null) {
+    if (index === wanted) return
+    wanted = index
+    if (index !== null) {
+      // Bring its card to the front. From another case study, nobody sees it jump.
+      const here = Math.round(position)
+      target = here + wrap(index - here, cards.length)
+      if (Math.abs(target - position) > 0.5) position = target
+      settling = true
+      dragY = null
+      energy = 0
+    }
+    if (!started) {
+      // Someone followed a link straight here, so show the page as it is
+      openness = index === null ? 0 : 1
+      bend = 0
+      showStudy(index)
+      onStudyFade(openness)
+    }
+    wake()
+  }
+
   /** Moves on by a number of cards. Pressing a key twice quickly moves two. */
   function step(amount: number) {
     jumpTo(Math.round(target) + amount)
@@ -353,6 +428,8 @@ export function createWheel(options: WheelOptions) {
     (event) => {
       // With ctrl it is a pinch, which should zoom the page as usual
       if (event.ctrlKey) return
+      // An open case study scrolls like any page
+      if (wanted !== null || openness > 0) return
       event.preventDefault()
       const step = clamp(event.deltaY, -wheel.maxScrollStep, wheel.maxScrollStep)
       scrollBy((step * wheel.scrollSpeed) / spacing)
@@ -404,6 +481,11 @@ export function createWheel(options: WheelOptions) {
     (event) => {
       // Leave browser shortcuts alone, like alt + left for Back
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (wanted !== null) {
+        if (event.key === 'Escape') onClose()
+        return
+      }
+      if (openness > 0) return
       const amount = KEYS[event.key]
       if (amount) {
         event.preventDefault()
@@ -499,5 +581,5 @@ export function createWheel(options: WheelOptions) {
     gl.deleteProgram(program)
   }
 
-  return { goTo, setPaused, stop }
+  return { goTo, setOpen, setPaused, stop }
 }

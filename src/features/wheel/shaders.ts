@@ -76,6 +76,7 @@ uniform vec2 cardSize;    // in px
 uniform float cornerReach; // how far along each edge the corner's curve starts, in px
 uniform float bend;       // 0 is flat, 1 is the full wheel
 uniform float brightness; // 0 is black, 1 is normal
+uniform float opacity;    // 0 is see-through, 1 is solid
 uniform float viewerDistance;
 // How much wider and taller than the card this copy is. 0 for a normal card.
 uniform vec2 spill;
@@ -110,7 +111,7 @@ vec4 spilledLight() {
   vec3 light = textureLod(image, vec2(min(away, 0.9), onCard.y), 6.0).rgb;
   float ends = smoothstep(0.0, 0.22, imagePoint.y) * smoothstep(1.0, 0.78, imagePoint.y);
   float fade = 1.0 - smoothstep(0.25, 0.69, away);
-  return vec4(light * brightness, 1.0) * 0.95 * ends * fade;
+  return vec4(light * brightness, 1.0) * 0.95 * ends * fade * opacity;
 }
 
 void main() {
@@ -148,5 +149,5 @@ void main() {
   }
 
   // The color is already multiplied by the cover, which is how browsers blend a canvas
-  color = vec4(picture * brightness, 1.0) * cover;
+  color = vec4(picture * brightness, 1.0) * cover * opacity;
 }`

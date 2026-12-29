@@ -1,6 +1,12 @@
 .controls {
+  transition: opacity 300ms;
   position: fixed;
   z-index: 1;
   right: var(--space-md);
   bottom: var(--space-md);
+}
+
+/* Not needed while a case study is open */
+.away {
+  opacity: 0;
 }
