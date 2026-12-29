@@ -158,6 +158,8 @@ export function createWheel(options: WheelOptions) {
   let settling = true
   /** How quickly it settles. A spin coasts, so it is slower. */
   let settleSpeed: number = wheel.followSpeedSettling
+  /** Until this time a spin stays a full wheel */
+  let spinUntil = 0
   let lastScroll = 0
   /** Where the finger or mouse was last seen while dragging */
   let dragY: number | null = null
@@ -346,7 +348,7 @@ export function createWheel(options: WheelOptions) {
     }
     position = follow(position, target, dt, settling ? settleSpeed : wheel.followSpeed)
 
-    energy = fadeEnergy(energy, dt, settling)
+    if (now > spinUntil) energy = fadeEnergy(energy, dt, settling)
     if (settling && Math.abs(target - position) < wheel.nearlySettled) energy = 0
     const next = stepBend(bend, bendSpeed, targetBend(energy), dt)
     bend = next.bend
@@ -405,12 +407,20 @@ export function createWheel(options: WheelOptions) {
   }
 
   /** Goes to a position, counted in cards, without waiting for the scrolling to stop */
-  function jumpTo(next: number, speed: number = wheel.followSpeedSettling) {
-    settleSpeed = speed
+  function jumpTo(next: number) {
+    settleSpeed = wheel.followSpeedSettling
     energy = Math.max(energy, energyForJump(next - position))
     target = next
     settling = true
     wake()
+  }
+
+  /** A hard swipe: curls into the full wheel at once, and coasts to a position */
+  function spinTo(next: number) {
+    jumpTo(next)
+    energy = addScroll(0, Infinity)
+    spinUntil = performance.now() + wheel.spinHold
+    settleSpeed = wheel.spinSettleSpeed
   }
 
   /** Goes to a card the short way round */
@@ -432,6 +442,7 @@ export function createWheel(options: WheelOptions) {
       settleSpeed = wheel.followSpeedSettling
       dragY = null
       energy = 0
+      spinUntil = 0
     }
     if (!started) {
       // Someone followed a link straight here, so show the page as it is
@@ -496,6 +507,7 @@ export function createWheel(options: WheelOptions) {
         // The drag begins here. If the wheel was still spinning, this catches it.
         dragStart = Math.round(position)
         target = position
+        spinUntil = 0
       }
       dragBy((moved * wheel.dragSpeed) / spacing)
     },
@@ -509,8 +521,8 @@ export function createWheel(options: WheelOptions) {
       dragY = null
       if (dragged > wheel.clickSlop) {
         const count = cardsForSwipe(trail[0].y - event.clientY, swipeSpeed(event.timeStamp))
-        const spins = Math.abs(count) > 1
-        jumpTo(dragStart + count, spins ? wheel.spinSettleSpeed : undefined)
+        if (Math.abs(count) > 1) spinTo(dragStart + count)
+        else jumpTo(dragStart + count)
         return
       }
       // A click: on the front card opens it, above or below moves one card

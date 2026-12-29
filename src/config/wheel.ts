@@ -73,14 +73,16 @@ export const wheel = {
   swipeMinDistance: 24,
   /** How fast the finger must be when it lifts to spin the wheel, in px a second.
       Slower swipes move one card. Lower this to make spinning easier. */
-  spinSwipeSpeed: 700,
+  spinSwipeSpeed: 1600,
   /** At this speed the wheel spins as far as it can, in px a second */
-  spinFullSpeed: 2400,
-  /** How many cards the slowest and the fastest spin go through. Keep it below the number
-      of projects, or a full turn lands on the card it started from. */
-  spinCards: [2, 4],
+  spinFullSpeed: 3200,
+  /** How many cards the slowest and the fastest spin go through. With five projects,
+      six is once around and on to the next one. */
+  spinCards: [6, 8],
+  /** How long a spin stays a full wheel before it starts to flatten, in ms */
+  spinHold: 1000,
   /** How quickly a spin slows down. Lower coasts for longer. */
-  spinSettleSpeed: 3.2,
+  spinSettleSpeed: 2.4,
   /** The finger's speed is measured over this long before it lifts, in ms */
   swipeWindow: 100,
   /** The most one scroll event counts for, in px. Some mice send huge ones. */

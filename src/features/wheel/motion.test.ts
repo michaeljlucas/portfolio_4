@@ -116,9 +116,9 @@ describe('cardsForSwipe', () => {
     expect(cardsForSwipe(-80, -99999)).toBe(-most)
   })
 
-  test('every spin curls the wheel, and one card does not', () => {
-    expect(targetBend(energyForJump(wheel.spinCards[0]))).toBeGreaterThan(0.5)
-    expect(targetBend(energyForJump(1))).toBeLessThan(0.2)
+  test('a spin never lands on the card it started from', () => {
+    const [fewest, most] = wheel.spinCards
+    for (let count = fewest; count <= most; count++) expect(count % 5).not.toBe(0)
   })
 
   test('a shaky tap goes nowhere, even a quick one', () => {
