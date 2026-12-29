@@ -51,6 +51,10 @@ export const wheel = {
   /** How fast energy fades while scrolling, and once it is settling on a card */
   energyFade: 0.8,
   energyFadeSettling: 1.5,
+  /** Within this many cards of its target, the wheel lets go of its last energy */
+  nearlySettled: 0.06,
+  /** How many cards the wheel spins through when the page opens */
+  openingSpin: 2.6,
   /** 0 bends evenly with energy. Higher keeps slow scrolling flatter. */
   gentleStart: 0.7,
   /** Opening a project, in seconds */

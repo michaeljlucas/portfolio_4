@@ -3,7 +3,16 @@
   WebGL only draws triangles, so a card is a ladder of thin ones with a picture on them.
 */
 import { wheel } from '../../config/wheel'
-import { curvature, follow, snapTarget, wrap } from './motion'
+import {
+  addScroll,
+  curvature,
+  fadeEnergy,
+  follow,
+  snapTarget,
+  stepBend,
+  targetBend,
+  wrap,
+} from './motion'
 import { fragmentShader, vertexShader } from './shaders'
 
 /** Turns the text of one shader into a program part the graphics card can run */
@@ -92,21 +101,28 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   gl.enableVertexAttribArray(point)
   gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0)
 
-  const cards = imageAddresses.map((address) => {
-    const card = { texture: createTexture(gl), ready: false }
+  const cards = imageAddresses.map(() => ({ texture: createTexture(gl), ready: false }))
+
+  async function loadImage(card: (typeof cards)[number], address: string) {
     const image = new Image()
-    image.onload = () => {
-      // It may finish loading after the page has moved on
-      if (stopped) return
-      gl.bindTexture(gl.TEXTURE_2D, card.texture)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
-      gl.generateMipmap(gl.TEXTURE_2D)
-      card.ready = true
-      wake()
-    }
     image.src = address
-    return card
-  })
+    await image.decode()
+    // It may finish loading after the page has moved on
+    if (!gl || stopped) return
+    gl.bindTexture(gl.TEXTURE_2D, card.texture)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    card.ready = true
+  }
+
+  // Wait for every still, so the opening spin has no gaps.
+  // "Settled" means loaded or failed: one missing picture shouldn't stop the wheel.
+  Promise.allSettled(cards.map((card, index) => loadImage(card, imageAddresses[index]))).then(
+    () => {
+      started = true
+      wake()
+    },
+  )
 
   // ---------- Where everything is ----------
 
@@ -116,10 +132,13 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   let spacing = 1
 
   /** Where the strip is, and where it is heading, in cards */
-  let position = 0
+  let position = -wheel.openingSpin
   let target = 0
-  /** 0 is flat, 1 is the full wheel */
-  let bend = 0
+  /** Built up by scrolling, and spent on bending. It starts full, for the opening spin. */
+  let energy = addScroll(0, Infinity)
+  /** 0 is flat, 1 is the full wheel. Speed is how fast that is changing. */
+  let bend = 1
+  let bendSpeed = 0
   /** Which way the last scroll went: 1 is down, -1 is up */
   let direction = 0
   /** True once scrolling has stopped and a card has been chosen */
@@ -131,7 +150,7 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   // ---------- Draw ----------
 
   function draw() {
-    if (!gl) return
+    if (!gl || !started) return
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.uniform2f(viewSize, view.width, view.height)
@@ -153,6 +172,8 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
 
   // ---------- The loop: once per screen refresh, but only while something moves ----------
 
+  /** True once the pictures are in */
+  let started = false
   let stopped = false
   /** The number of the frame we are waiting for. 0 means the loop is asleep. */
   let nextFrame = 0
@@ -168,14 +189,21 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
       settling = true
     }
     position = follow(position, target, dt, settling)
+
+    energy = fadeEnergy(energy, dt, settling)
+    if (settling && Math.abs(target - position) < wheel.nearlySettled) energy = 0
+    const next = stepBend(bend, bendSpeed, targetBend(energy), dt)
+    bend = next.bend
+    bendSpeed = next.speed
+
     draw()
 
-    const atRest = settling && position === target
+    const atRest = settling && position === target && bend === 0
     nextFrame = atRest ? 0 : requestAnimationFrame(frame)
   }
 
   function wake() {
-    if (nextFrame || stopped) return
+    if (nextFrame || !started || stopped) return
     lastFrame = performance.now()
     nextFrame = requestAnimationFrame(frame)
   }
@@ -184,6 +212,7 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   function scrollBy(amount: number) {
     if (amount === 0) return
     target = clamp(target + amount, position - wheel.maxLead, position + wheel.maxLead)
+    energy = addScroll(energy, amount)
     direction = Math.sign(amount)
     settling = false
     lastScroll = performance.now()
@@ -247,12 +276,6 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   })
   resizeObserver.observe(canvas)
 
-  /** Temporary, for the slider. Scrolling takes over in part 4. */
-  function setBend(value: number) {
-    bend = value
-    wake()
-  }
-
   function stop() {
     if (!gl) return
     stopped = true
@@ -264,5 +287,5 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
     gl.deleteProgram(program)
   }
 
-  return { setBend, stop }
+  return { stop }
 }

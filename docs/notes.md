@@ -10,6 +10,10 @@ The bigger list of what's needed before launch is at the end of `build-brief.md`
 - [ ] **Chat box.** It's in the Figma sidebar but not on the site. The brief says to add it only once it works.
 - [ ] **AI Lab link.** Built but hidden. When the page exists, delete the `hidden: true` line in `src/data/links.ts`.
 
+## Wheel
+
+- [ ] **How the motion feels.** Right enough for now. Tune it again once the project name, description and button are on screen. The settings are in `src/config/wheel.ts`; start with `scrollForFullWheel`, `flattenSpeed` and `settleDelay`.
+
 ## Icons
 
 - [ ] **Redraw all five.** The arrow is bolder than the others. Replace the files in `src/assets/icons/`, keeping the names, the sizes (20px, arrow 16px) and `currentColor` instead of fixed colors.
