@@ -5,6 +5,8 @@
 import { wheel } from '../../config/wheel'
 import {
   addScroll,
+  brightness,
+  clamp,
   curvature,
   fadeEnergy,
   follow,
@@ -63,10 +65,6 @@ function createTexture(gl: WebGL2RenderingContext) {
   return texture
 }
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value))
-}
-
 /**
  * Starts the wheel on the canvas, with one card for each image.
  * Call stop to clean up. Returns null if this browser has no WebGL.
@@ -81,11 +79,22 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   gl.useProgram(program)
   // Never let a far pixel cover a near one. A card can curl right round behind itself.
   gl.enable(gl.DEPTH_TEST)
-  const cardSize = gl.getUniformLocation(program, 'cardSize')
-  const cardOffset = gl.getUniformLocation(program, 'cardOffset')
-  const viewSize = gl.getUniformLocation(program, 'viewSize')
-  const curve = gl.getUniformLocation(program, 'curvature')
-  gl.uniform1f(gl.getUniformLocation(program, 'viewerDistance'), wheel.viewerDistance)
+
+  // The values we send to the shaders, by the names they have there
+  const uniform = (name: string) => gl.getUniformLocation(program, name)
+  const uniforms = {
+    cardSize: uniform('cardSize'),
+    cardOffset: uniform('cardOffset'),
+    viewSize: uniform('viewSize'),
+    curvature: uniform('curvature'),
+    wheelDepth: uniform('wheelDepth'),
+    tilt: uniform('tilt'),
+    lean: uniform('lean'),
+    pullBack: uniform('pullBack'),
+    bend: uniform('bend'),
+    brightness: uniform('brightness'),
+  }
+  gl.uniform1f(uniform('viewerDistance'), wheel.viewerDistance)
 
   // Points down the left and right edges of a card, like the ends of a ladder's rungs.
   // Every card uses the same ones, moved to a different place.
@@ -153,9 +162,19 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
     if (!gl || !started) return
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-    gl.uniform2f(viewSize, view.width, view.height)
-    gl.uniform2f(cardSize, card.width, card.height)
-    gl.uniform1f(curve, curvature(bend, cards.length * spacing))
+
+    // Everything here grows with the bend, so at rest there is no tilt at all
+    const phone = view.width < wheel.phoneWidth
+    const stripLength = cards.length * spacing
+    const tilt = ((wheel.tilt * Math.PI) / 180) * bend * (phone ? wheel.tiltPhone : 1)
+    gl.uniform2f(uniforms.viewSize, view.width, view.height)
+    gl.uniform2f(uniforms.cardSize, card.width, card.height)
+    gl.uniform1f(uniforms.curvature, curvature(bend, stripLength))
+    gl.uniform1f(uniforms.wheelDepth, (stripLength / (2 * Math.PI)) * bend)
+    gl.uniform1f(uniforms.tilt, tilt)
+    gl.uniform1f(uniforms.lean, tilt * wheel.lean)
+    gl.uniform1f(uniforms.pullBack, (phone ? wheel.pullBackPhone : wheel.pullBack) * bend)
+    gl.uniform1f(uniforms.bend, bend)
 
     // Paint the far cards first. Soft edges, coming in part 6, need what's behind them in place.
     const farToNear = cards
@@ -164,7 +183,8 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
       .sort((a, b) => Math.abs(b.offset) - Math.abs(a.offset))
 
     for (const { texture, offset } of farToNear) {
-      gl.uniform1f(cardOffset, offset * spacing)
+      gl.uniform1f(uniforms.cardOffset, offset * spacing)
+      gl.uniform1f(uniforms.brightness, brightness(offset, cards.length, bend))
       gl.bindTexture(gl.TEXTURE_2D, texture)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, (wheel.cardSlices + 1) * 2)
     }

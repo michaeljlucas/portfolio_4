@@ -23,6 +23,14 @@ export const wheel = {
   curl: 1,
   /** How far the wheel turns sideways, in degrees */
   tilt: 26,
+  /** How much it also leans over, as a share of the tilt */
+  lean: 0.28,
+  /** Phones tilt less, because there is less room */
+  tiltPhone: 0.6,
+  /** Views narrower than this count as phones, in px */
+  phoneWidth: 560,
+  /** At rest, how much darker the neighbors of the front card are, 0 to 1 */
+  neighborDim: 0.6,
   /** How far the view moves back while spinning, in px */
   pullBack: 0,
   /** Phones need some pull back, or the tilted wheel runs off the edge */

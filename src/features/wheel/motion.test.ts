@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { wheel } from '../../config/wheel'
-import { addScroll, curvature, fadeEnergy, follow, snapTarget, stepBend, targetBend, wrap } from './motion'
+import { addScroll, brightness, curvature, fadeEnergy, follow, snapTarget, stepBend, targetBend, wrap } from './motion'
 
 const FRAME = 1 / 60
 const fullWheel = wheel.scrollForFullWheel
@@ -152,6 +152,26 @@ describe('curvature', () => {
 
   test('half a bend turns it through half as much', () => {
     expect(curvature(0.5, stripLength)).toBeCloseTo(curvature(1, stripLength) / 2)
+  })
+})
+
+describe('brightness', () => {
+  test('the front card is always at full brightness', () => {
+    expect(brightness(0, 5, 0)).toBe(1)
+    expect(brightness(0, 5, 0.5)).toBe(1)
+    expect(brightness(0, 5, 1)).toBe(1)
+  })
+
+  test('at rest the cards above and below are equally darker', () => {
+    expect(brightness(1, 5, 0)).toBeCloseTo(1 - wheel.neighborDim)
+    expect(brightness(-1, 5, 0)).toBeCloseTo(1 - wheel.neighborDim)
+  })
+
+  test.each([5, 6])('with %i cards, one jumping from end to end is black until the wheel closes', (count) => {
+    const end = count / 2
+    expect(brightness(end, count, 0)).toBeCloseTo(0)
+    expect(brightness(end, count, 0.7)).toBeCloseTo(0)
+    expect(brightness(end, count, 1)).toBeCloseTo(1)
   })
 })
 

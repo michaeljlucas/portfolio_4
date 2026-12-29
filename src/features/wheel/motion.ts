@@ -14,6 +14,16 @@ const CLOSE_ENOUGH = 0.0004
 /** Closer to flat than anyone could see */
 const FLAT_ENOUGH = 0.001
 
+export function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value))
+}
+
+/** An S-shaped curve from 0 to 1: slow to start, slow to finish */
+function ease(share: number) {
+  const x = clamp(share, 0, 1)
+  return x * x * (3 - 2 * x)
+}
+
 /**
  * Keeps an offset within half a turn, so the list loops.
  * With 6 cards, 5 steps ahead becomes 1 step back.
@@ -52,9 +62,7 @@ export function fadeEnergy(energy: number, dt: number, settling: boolean) {
 /** Turns energy into how far the wheel should bend, from 0 to 1 */
 export function targetBend(energy: number) {
   const share = Math.min(1, energy / wheel.scrollForFullWheel)
-  // An S-shaped curve: slow to start, slow to finish
-  const smooth = share * share * (3 - 2 * share)
-  return wheel.gentleStart * smooth + (1 - wheel.gentleStart) * share
+  return wheel.gentleStart * ease(share) + (1 - wheel.gentleStart) * share
 }
 
 /**
@@ -84,4 +92,21 @@ export function stepBend(bend: number, speed: number, target: number, dt: number
 export function curvature(bend: number, stripLength: number) {
   const radius = stripLength / (2 * Math.PI)
   return (bend * wheel.curl) / radius
+}
+
+/** How bright a card is, from 0 (black) to 1. Offset is how many cards from the front it is. */
+export function brightness(offset: number, count: number, bend: number) {
+  const away = Math.abs(offset)
+
+  // At rest, the cards above and below step back. The bend brings them up again.
+  const flatness = ease(1 - bend)
+  const neighbor = 1 - wheel.neighborDim * flatness * Math.min(1, away)
+
+  // A card at the end of the strip jumps to the other end as the list loops.
+  // Until the two ends meet, that would show, so it goes dark first.
+  const nearEnd = clamp((away - (count / 2 - 0.9)) / 0.8, 0, 1)
+  const closed = clamp((bend * wheel.curl - 0.8) / 0.18, 0, 1)
+  const end = 1 - nearEnd * (1 - closed)
+
+  return neighbor * end
 }

@@ -9,9 +9,22 @@ in vec2 point;            // on the card, from -0.5 to 0.5, with y pointing down
 uniform vec2 cardSize;    // in px
 uniform float cardOffset; // how far down the strip this card is, in px
 uniform float curvature;  // 0 is flat, 1 / radius is a full circle
+uniform float wheelDepth; // how far behind the front card the wheel's middle is, in px
+uniform float tilt;       // turned sideways, like opening a door. In radians
+uniform float lean;       // tipped over, like a clock hand. In radians
+uniform float pullBack;   // how far the wheel moves away, in px
 uniform float viewerDistance;
 uniform vec2 viewSize;    // in px
 out vec2 imagePoint;      // which part of the picture belongs here, 0 to 1
+out vec3 place;           // where this point is in space
+out vec3 facing;          // which way the surface points here
+
+/** Turns a point around the middle by an angle */
+vec2 turn(vec2 point, float angle) {
+  float c = cos(angle);
+  float s = sin(angle);
+  return vec2(point.x * c + point.y * s, point.y * c - point.x * s);
+}
 
 void main() {
   imagePoint = point + 0.5;
@@ -19,32 +32,73 @@ void main() {
   // How far along the strip this point is, measured from the middle of the screen
   float along = cardOffset + point.y * cardSize.y;
 
-  // Flat: straight down the screen
-  float x = point.x * cardSize.x;
-  float y = -along;
-  float z = 0.0;
+  // Flat: straight down the screen, facing the viewer
+  place = vec3(point.x * cardSize.x, -along, 0.0);
+  facing = vec3(0.0, 0.0, 1.0);
 
   // Bent: the same distance, but walked around a circle instead of down a line.
   // The check avoids dividing by zero.
   if (curvature > 0.000001) {
     float angle = along * curvature;
-    y = -sin(angle) / curvature;
-    z = (cos(angle) - 1.0) / curvature;
+    place.y = -sin(angle) / curvature;
+    place.z = (cos(angle) - 1.0) / curvature;
+    facing = vec3(0.0, -sin(angle), cos(angle));
   }
+
+  // Tilt around the wheel's middle, not the front card, so it turns on the spot
+  place.z += wheelDepth;
+  place.xz = turn(place.xz, tilt);
+  facing.xz = turn(facing.xz, tilt);
+  place.z -= wheelDepth;
+
+  place.xy = turn(place.xy, lean);
+  facing.xy = turn(facing.xy, lean);
+
+  place.z -= pullBack;
 
   // The last number is what everything gets divided by, so far things come out smaller.
   // The third is the depth, used to decide which pixels are in front.
-  float distance = viewerDistance - z;
-  gl_Position = vec4(vec2(x, y) * viewerDistance * 2.0 / viewSize, -z, distance);
+  float distance = viewerDistance - place.z;
+  gl_Position = vec4(place.xy * viewerDistance * 2.0 / viewSize, -place.z, distance);
 }`
 
 /** Runs once for each pixel inside the card: what color is it? */
 export const fragmentShader = `#version 300 es
 precision highp float;
 in vec2 imagePoint;
+in vec3 place;
+in vec3 facing;
 uniform sampler2D image;
+uniform float bend;       // 0 is flat, 1 is the full wheel
+uniform float brightness; // 0 is black, 1 is normal
+uniform float viewerDistance;
 out vec4 color;
 
+// Where the light comes from: above, slightly left, and in front
+const vec3 LIGHT = vec3(-0.15, 0.35, 1.0);
+// A second light from higher up, only for the shine
+const vec3 SHINE = vec3(-0.2, 0.75, 0.8);
+
 void main() {
-  color = texture(image, imagePoint);
+  vec3 surface = normalize(facing);
+  vec3 toViewer = normalize(vec3(0.0, 0.0, viewerDistance) - place);
+  vec3 picture = texture(image, imagePoint).rgb;
+
+  // dot() compares two directions: 1 is the same way, 0 is side on, below 0 is facing away
+  float towardViewer = dot(surface, toViewer);
+
+  if (towardViewer < 0.0) {
+    // The back of a card: mostly gray, and dark
+    float gray = dot(picture, vec3(0.3, 0.6, 0.1));
+    picture = mix(vec3(gray), picture, 0.45) * 0.2 * (0.5 - 0.5 * towardViewer);
+  } else {
+    // The front: brighter where it faces the light, with a soft shine
+    float light = 0.3 + 0.75 * max(dot(surface, normalize(LIGHT)), 0.0);
+    vec3 halfway = normalize(toViewer + normalize(SHINE));
+    float shine = 0.16 * pow(max(dot(surface, halfway), 0.0), 40.0);
+    // At rest the picture shows exactly as it is
+    picture = mix(picture, picture * light + shine, bend);
+  }
+
+  color = vec4(picture * brightness, 1.0);
 }`
