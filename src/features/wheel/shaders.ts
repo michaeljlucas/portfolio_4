@@ -15,6 +15,7 @@ uniform float lean;       // tipped over, like a clock hand. In radians
 uniform float pullBack;   // how far the wheel moves away, in px
 uniform float viewerDistance;
 uniform vec2 viewSize;    // in px
+uniform vec2 center;      // where the front card goes, from the middle of the view, in px
 out vec2 imagePoint;      // which part of the picture belongs here, 0 to 1
 out vec3 place;           // where this point is in space
 out vec3 facing;          // which way the surface points here
@@ -59,7 +60,9 @@ void main() {
   // The last number is what everything gets divided by, so far things come out smaller.
   // The third is the depth, used to decide which pixels are in front.
   float distance = viewerDistance - place.z;
-  gl_Position = vec4(place.xy * viewerDistance * 2.0 / viewSize, -place.z, distance);
+  // Multiplying center by distance cancels that division, so it shifts everything equally.
+  vec2 onScreen = place.xy * viewerDistance + center * distance;
+  gl_Position = vec4(onScreen * 2.0 / viewSize, -place.z, distance);
 }`
 
 /** Runs once for each pixel inside the card: what color is it? */

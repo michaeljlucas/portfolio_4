@@ -1,0 +1,32 @@
+.list {
+  /* As wide as in Figma, but never so tall that a card doesn't fit on the screen */
+  --card-width: min(760px, (100svh - var(--space-xl) * 2) * 960 / 880);
+  display: grid;
+  gap: var(--space-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project {
+  display: grid;
+  /* minmax(0, ...) lets the card shrink when the window is narrow */
+  grid-template-columns: minmax(0, var(--card-width)) 290px;
+  gap: var(--space-2xl);
+  align-items: center;
+  justify-content: center;
+}
+
+/* No room beside the card, so the text goes under it */
+@media (max-width: 900px) {
+  .list {
+    gap: var(--space-3xl);
+    /* Room to scroll the last button clear of the pause button */
+    padding-bottom: var(--space-3xl);
+  }
+
+  .project {
+    grid-template-columns: minmax(0, var(--card-width));
+    gap: var(--space-lg);
+  }
+}

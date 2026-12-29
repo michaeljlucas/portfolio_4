@@ -1,12 +1,13 @@
 /** How the wheel feels. Tuned by hand in the prototype; see reference/prototype. */
 export const wheel = {
-  /** Height divided by width. The videos are 960 x 880. */
-  cardRatio: 880 / 960,
-  /** The most of the view a card may fill, 0 to 1 */
-  cardMaxWidth: 0.8,
-  cardMaxHeight: 0.68,
   /** Space between cards on the strip, in px */
   cardGap: 24,
+  /** Below this view width, in px, the text goes under the card. Same as in the CSS. */
+  narrowWidth: 900,
+  /** Extra space between cards at rest, to make room for that text, in px */
+  narrowTextRoom: 198,
+  /** A press that moves less than this is a click, not a drag, in px */
+  clickSlop: 4,
   /** Slices each card is cut into, so it can curve. Too few and you see corners. */
   cardSlices: 72,
   /** How far away the viewer is, in px. Closer makes the depth more dramatic. */
@@ -61,6 +62,8 @@ export const wheel = {
   snapLean: 0.35,
   /** Most energy scrolling can store. 1 is just enough for the full wheel. */
   energyLimit: 1.35,
+  /** How much each card of a jump (arrow key or side pill) curls the wheel */
+  jumpCurl: 0.45,
   /** How fast energy fades while scrolling, and once it is settling on a card */
   energyFade: 0.8,
   energyFadeSettling: 1.5,

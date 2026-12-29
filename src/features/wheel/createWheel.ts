@@ -9,6 +9,8 @@ import {
   brightness,
   clamp,
   curvature,
+  ease,
+  energyForJump,
   fadeEnergy,
   follow,
   snapTarget,
@@ -46,20 +48,37 @@ function createProgram(gl: WebGL2RenderingContext) {
   return program
 }
 
-/** The biggest card that fits the view, in px */
-function fitCard(viewWidth: number, viewHeight: number) {
-  const width = Math.min(
-    viewWidth * wheel.cardMaxWidth,
-    (viewHeight * wheel.cardMaxHeight) / wheel.cardRatio,
-  )
-  return { width, height: width * wheel.cardRatio }
+type WheelOptions = {
+  canvas: HTMLCanvasElement
+  /** The part of the page the wheel should be centered in while it turns */
+  area: HTMLElement
+  /** An empty box where the resting card should go */
+  cardSpace: HTMLElement
+  media: CardMedia[]
+  /** Called when another card comes to the front, or the wheel starts or settles */
+  onChange: (front: number, settled: boolean) => void
+  /** Called when the front card is clicked, or Enter is pressed */
+  onOpen: (index: number) => void
+  /** Called if the graphics card gives up while the wheel is running */
+  onFail: () => void
+}
+
+/** Which keys move the wheel, and by how many cards */
+const KEYS: Record<string, number> = {
+  ArrowDown: 1,
+  ArrowRight: 1,
+  PageDown: 1,
+  ArrowUp: -1,
+  ArrowLeft: -1,
+  PageUp: -1,
 }
 
 /**
  * Starts the wheel on the canvas, with one card for each project.
  * Call stop to clean up. Returns null if this browser has no WebGL.
  */
-export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
+export function createWheel(options: WheelOptions) {
+  const { canvas, area, cardSpace, media, onChange, onOpen, onFail } = options
   const gl = canvas.getContext('webgl2')
   if (!gl) return null
 
@@ -80,6 +99,7 @@ export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
     cardOffset: uniform('cardOffset'),
     cornerReach: uniform('cornerReach'),
     viewSize: uniform('viewSize'),
+    center: uniform('center'),
     curvature: uniform('curvature'),
     wheelDepth: uniform('wheelDepth'),
     tilt: uniform('tilt'),
@@ -117,6 +137,9 @@ export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
 
   let view = { width: 0, height: 0 }
   let card = { width: 0, height: 0 }
+  /** The middle of the front card, from the middle of the view: at rest, and as a wheel */
+  let restCenter = { x: 0, y: 0 }
+  let wheelCenter = { x: 0, y: 0 }
   /** From the middle of one card to the middle of the next, in px */
   let spacing = 1
 
@@ -135,21 +158,45 @@ export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
   let lastScroll = 0
   /** Where the finger or mouse was last seen while dragging */
   let dragY: number | null = null
+  /** How far this drag has gone, in px. Hardly at all means it was a click. */
+  let dragged = 0
+  let paused = false
 
   /** How many cards from the front a card is. Below 0 is above it. */
   function offsetOf(index: number) {
     return wrap(index - position, cards.length)
   }
 
+  /** Which card is at the front */
+  function frontCard() {
+    return ((Math.round(position) % cards.length) + cards.length) % cards.length
+  }
+
+  /** At rest, or close enough to show the text */
+  function isSettled() {
+    return dragY === null && settling && Math.abs(target - position) < 0.04 && bend < 0.3
+  }
+
+  // Tell React, but only when something has changed
+  let told = ''
+  function reportChange() {
+    const front = frontCard()
+    const settled = isSettled()
+    if (told === `${front} ${settled}`) return
+    told = `${front} ${settled}`
+    onChange(front, settled)
+  }
+
   function isPhone() {
     return view.width < wheel.phoneWidth
   }
 
-  /** Only the videos near the front play, and none while the tab is hidden */
+  /** Only the videos near the front play, and none while paused or in a hidden tab */
   function playNearbyVideos() {
+    const canPlay = !paused && !document.hidden
     const reach = isPhone() ? wheel.playReachPhone : wheel.playReach
     cards.forEach((card, index) => {
-      card.setPlaying(!document.hidden && Math.abs(offsetOf(index)) < reach)
+      card.setPlaying(canPlay && Math.abs(offsetOf(index)) < reach)
     })
   }
 
@@ -159,6 +206,14 @@ export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
     if (!gl || !started) return
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+
+    // 1 at rest and 0 as a wheel. It moves the card aside for the text, and on narrow
+    // screens it opens a gap for the text below.
+    const flatness = ease(1 - bend)
+    const x = wheelCenter.x + (restCenter.x - wheelCenter.x) * flatness
+    const y = wheelCenter.y + (restCenter.y - wheelCenter.y) * flatness
+    gl.uniform2f(uniforms.center, x, y)
+    const textRoom = view.width <= wheel.narrowWidth ? wheel.narrowTextRoom : 0
 
     // Everything here grows with the bend, so at rest there is no tilt at all
     const phone = isPhone()
@@ -186,7 +241,7 @@ export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
       .sort((a, b) => Math.abs(b.offset) - Math.abs(a.offset))
 
     for (const { card, offset } of farToNear) {
-      gl.uniform1f(uniforms.cardOffset, offset * spacing)
+      gl.uniform1f(uniforms.cardOffset, offset * (spacing + textRoom * flatness))
       gl.uniform1f(uniforms.brightness, brightness(offset, cards.length, bend))
       gl.bindTexture(gl.TEXTURE_2D, card.texture)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, (wheel.cardSlices + 1) * 2)
@@ -222,6 +277,7 @@ export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
     playNearbyVideos()
     for (const card of cards) card.uploadNewFrame()
     draw()
+    reportChange()
 
     const atRest = settling && position === target && bend === 0
     nextFrame = atRest ? 0 : requestAnimationFrame(frame)
@@ -244,13 +300,33 @@ export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
     wake()
   }
 
-  // ---------- Listen for scrolling and dragging ----------
+  /** Goes to a position, counted in cards, without waiting for the scrolling to stop */
+  function jumpTo(next: number) {
+    energy = Math.max(energy, energyForJump(next - position))
+    target = next
+    settling = true
+    wake()
+  }
+
+  /** Goes to a card the short way round */
+  function goTo(index: number) {
+    const here = Math.round(position)
+    jumpTo(here + wrap(index - here, cards.length))
+  }
+
+  /** Moves on by a number of cards. Pressing a key twice quickly moves two. */
+  function step(amount: number) {
+    jumpTo(Math.round(target) + amount)
+  }
+
+  // ---------- Listen for scrolling, dragging and keys ----------
 
   // One signal removes all of these listeners at once when the wheel stops
   const listeners = new AbortController()
   const { signal } = listeners
 
-  canvas.addEventListener(
+  // On the whole window, so it also works over the text and buttons
+  window.addEventListener(
     'wheel',
     (event) => {
       // With ctrl it is a pinch, which should zoom the page as usual
@@ -267,6 +343,7 @@ export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
     'pointerdown',
     (event) => {
       dragY = event.clientY
+      dragged = 0
       // Keep getting its moves, even outside the canvas
       canvas.setPointerCapture(event.pointerId)
     },
@@ -277,11 +354,48 @@ export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
     'pointermove',
     (event) => {
       if (dragY === null) return
-      scrollBy(((dragY - event.clientY) * wheel.dragSpeed) / spacing)
+      const moved = dragY - event.clientY
       dragY = event.clientY
+      dragged += Math.abs(moved)
+      if (dragged > wheel.clickSlop) scrollBy((moved * wheel.dragSpeed) / spacing)
     },
     { signal },
   )
+
+  canvas.addEventListener(
+    'pointerup',
+    (event) => {
+      if (dragY === null || dragged > wheel.clickSlop) return
+      dragY = null
+      // A click: on the front card opens it, above or below moves one card
+      const box = cardSpace.getBoundingClientRect()
+      const beside = event.clientX < box.left || event.clientX > box.right
+      if (event.clientY < box.top) step(-1)
+      else if (event.clientY > box.bottom) step(1)
+      else if (!beside && isSettled()) onOpen(frontCard())
+    },
+    { signal },
+  )
+
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      // Leave browser shortcuts alone, like alt + left for Back
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const amount = KEYS[event.key]
+      if (amount) {
+        event.preventDefault()
+        step(amount)
+      } else if (event.key === 'Enter' && event.target === document.body && isSettled()) {
+        // Only when nothing is focused. Otherwise Enter belongs to that button or link.
+        onOpen(frontCard())
+      }
+    },
+    { signal },
+  )
+
+  // Rare: the browser can take the graphics card away, after sleep for example
+  canvas.addEventListener('webglcontextlost', onFail, { signal })
 
   // Fires when the finger lifts, and also if the browser takes over the gesture
   canvas.addEventListener('lostpointercapture', () => (dragY = null), { signal })
@@ -300,7 +414,16 @@ export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
 
   const resizeObserver = new ResizeObserver(() => {
     view = { width: canvas.clientWidth, height: canvas.clientHeight }
-    card = fitCard(view.width, view.height)
+    const from = canvas.getBoundingClientRect()
+    /** The middle of an element, from the middle of the view, with y pointing up */
+    const middleOf = (box: DOMRect) => ({
+      x: box.left + box.width / 2 - from.left - from.width / 2,
+      y: from.top + from.height / 2 - box.top - box.height / 2,
+    })
+    const space = cardSpace.getBoundingClientRect()
+    card = { width: space.width, height: space.height }
+    restCenter = middleOf(space)
+    wheelCenter = middleOf(area.getBoundingClientRect())
     spacing = card.height + wheel.cardGap
     // A canvas has its own pixel count. Sharp screens need more pixels than CSS px.
     const sharpness = Math.min(window.devicePixelRatio, wheel.maxSharpness)
@@ -311,6 +434,12 @@ export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
     wake()
   })
   resizeObserver.observe(canvas)
+  resizeObserver.observe(cardSpace)
+
+  function setPaused(value: boolean) {
+    paused = value
+    wake()
+  }
 
   function stop() {
     if (!gl) return
@@ -323,5 +452,5 @@ export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
     gl.deleteProgram(program)
   }
 
-  return { stop }
+  return { goTo, setPaused, stop }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { wheel } from '../../config/wheel'
-import { addScroll, brightness, curvature, fadeEnergy, follow, snapTarget, stepBend, targetBend, wrap } from './motion'
+import { addScroll, brightness, curvature, energyForJump, fadeEnergy, follow, snapTarget, stepBend, targetBend, wrap } from './motion'
 
 const FRAME = 1 / 60
 const fullWheel = wheel.scrollForFullWheel
@@ -115,6 +115,21 @@ describe('energy', () => {
   test('it fades the same amount at any frame rate', () => {
     const twoFrames = fadeEnergy(fadeEnergy(1, FRAME / 2, false), FRAME / 2, false)
     expect(twoFrames).toBeCloseTo(fadeEnergy(1, FRAME, false))
+  })
+})
+
+describe('energyForJump', () => {
+  test('one card along stays nearly flat', () => {
+    expect(targetBend(energyForJump(1))).toBeLessThan(0.2)
+    expect(energyForJump(-1)).toBeCloseTo(energyForJump(1))
+  })
+
+  test('a far jump curls the wheel', () => {
+    expect(targetBend(energyForJump(3))).toBeGreaterThan(0.8)
+  })
+
+  test('staying put adds nothing', () => {
+    expect(energyForJump(0)).toBe(0)
   })
 })
 

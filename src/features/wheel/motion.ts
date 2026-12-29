@@ -19,7 +19,7 @@ export function clamp(value: number, min: number, max: number) {
 }
 
 /** An S-shaped curve from 0 to 1: slow to start, slow to finish */
-function ease(share: number) {
+export function ease(share: number) {
   const x = clamp(share, 0, 1)
   return x * x * (3 - 2 * x)
 }
@@ -51,6 +51,12 @@ export function follow(position: number, target: number, dt: number, settling: b
 export function addScroll(energy: number, amount: number) {
   const limit = wheel.scrollForFullWheel * wheel.energyLimit
   return Math.min(limit, energy + Math.abs(amount))
+}
+
+/** The energy for jumping straight to a card. The first half a card or so is free. */
+export function energyForJump(distance: number) {
+  const energy = (Math.abs(distance) - 0.6) * wheel.scrollForFullWheel * wheel.jumpCurl
+  return clamp(energy, 0, wheel.scrollForFullWheel)
 }
 
 /** Lets energy drain away. dt is the time since the last frame, in seconds. */

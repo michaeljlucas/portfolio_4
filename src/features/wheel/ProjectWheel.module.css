@@ -1,4 +1,4 @@
-/* The canvas is see-through, so the page background shows around the card */
+/* The canvas is see-through, so the page background shows around the cards */
 .canvas {
   position: fixed;
   inset: 0;
@@ -11,4 +11,74 @@
 
 .canvas:active {
   cursor: grabbing;
+}
+
+/* The part of the window beside the sidebar. Clicks pass through it to the canvas. */
+.area {
+  position: fixed;
+  top: var(--sidebar-top);
+  right: var(--space-md);
+  bottom: 0;
+  left: var(--sidebar-left);
+  display: grid;
+  /* The card is 68% of the height, or less if there isn't the width for it */
+  grid-template-columns: minmax(0, calc(68svh * 960 / 880)) min(290px, 27%);
+  gap: var(--space-2xl);
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  /* Room for the pills */
+  padding-right: var(--size-control-md);
+  pointer-events: none;
+}
+
+.cardSpace {
+  aspect-ratio: 960 / 880;
+}
+
+/* Fades out quickly when the wheel starts, and in gently when it settles */
+.info {
+  opacity: 0;
+  transform: translateY(var(--space-sm));
+  transition:
+    opacity 160ms,
+    transform 160ms;
+}
+
+.settled {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 400ms,
+    transform var(--slide);
+}
+
+.settled button {
+  pointer-events: auto;
+}
+
+/* No room beside the card, so the text goes under it. Same width as in config/wheel.ts */
+@media (max-width: 900px) {
+  .area {
+    grid-template-columns: minmax(0, calc(50svh * 960 / 880));
+    gap: var(--space-lg);
+    padding-left: var(--space-lg);
+  }
+
+  .info {
+    /* Smaller, so it fits between two cards */
+    --type-h2-size: var(--type-h3-size);
+    --type-h2-line-height: var(--type-h3-line-height);
+    --type-h2-tracking: var(--type-h3-tracking);
+    --type-body-lg-size: var(--type-body-size);
+    --type-body-lg-line-height: var(--type-body-line-height);
+  }
+
+  .info > * {
+    gap: var(--space-xs);
+  }
+
+  .info button {
+    margin-top: var(--space-xs);
+  }
 }

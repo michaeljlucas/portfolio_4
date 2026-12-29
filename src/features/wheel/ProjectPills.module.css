@@ -1,0 +1,55 @@
+.pills {
+  position: fixed;
+  z-index: 1;
+  top: 50%;
+  right: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateY(-50%);
+}
+
+/* The button is bigger than the pill you see, so it is easy to hit */
+.pill {
+  display: grid;
+  place-items: center;
+  width: var(--size-control-md);
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: height var(--slide);
+}
+
+.pill::after {
+  content: '';
+  width: 6px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  transition:
+    height var(--slide),
+    background-color var(--hover-duration);
+}
+
+@media (hover: hover) {
+  .pill:hover::after {
+    height: 20px;
+    background: var(--color-text-primary);
+  }
+}
+
+.pill[aria-current] {
+  height: 48px;
+}
+
+.pill[aria-current]::after {
+  height: 36px;
+  background: var(--color-bg-accent);
+}
+
+.pill:focus-visible {
+  outline-offset: calc(var(--stroke-focus) * -1);
+  border-radius: var(--radius-control);
+}
