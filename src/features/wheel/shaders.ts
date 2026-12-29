@@ -77,6 +77,8 @@ uniform float cornerReach; // how far along each edge the corner's curve starts,
 uniform float bend;       // 0 is flat, 1 is the full wheel
 uniform float brightness; // 0 is black, 1 is normal
 uniform float viewerDistance;
+// How much wider and taller than the card this copy is. 0 for a normal card.
+uniform vec2 spill;
 out vec4 color;
 
 // Where the light comes from: above, slightly left, and in front
@@ -98,7 +100,25 @@ float outside() {
   return (curve - 1.0) * cornerReach;
 }
 
+/** The color a card casts to its left, under the sidebar: its picture, mirrored and blurry */
+vec4 spilledLight() {
+  // This copy is bigger than the card, so work out where the card itself would be
+  vec2 onCard = (imagePoint - 0.5) * spill + 0.5;
+  float away = -onCard.x; // how far left of the card, in card widths
+  if (away < 0.0) discard;
+  // Level 6 is the picture halved in size six times: 15 x 13
+  vec3 light = textureLod(image, vec2(min(away, 0.9), onCard.y), 6.0).rgb;
+  float ends = smoothstep(0.0, 0.22, imagePoint.y) * smoothstep(1.0, 0.78, imagePoint.y);
+  float fade = 1.0 - smoothstep(0.25, 0.69, away);
+  return vec4(light * brightness, 1.0) * 0.95 * ends * fade;
+}
+
 void main() {
+  if (spill.x > 0.0) {
+    color = spilledLight();
+    return;
+  }
+
   // Fade out over the last pixel, so the edge is smooth and not a staircase.
   // fwidth() says how much the distance changes from one screen pixel to the next.
   float edge = outside();

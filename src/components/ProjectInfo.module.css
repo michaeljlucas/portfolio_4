@@ -26,7 +26,8 @@
 }
 
 .role {
-  color: var(--color-text-muted);
+  /* Figma uses text/muted, but that is hard to read when the glow behind it is bright */
+  color: var(--color-text-secondary);
   font-size: var(--type-label-size);
   line-height: var(--type-label-line-height);
 }

@@ -9,6 +9,7 @@ The bigger list of what's needed before launch is at the end of `build-brief.md`
 - [ ] **Sidebar shadow.** Figma's is 35% black, typed in by hand with no variable. The site uses `--color-shadow-ambient` (10%), so it looks lighter. To match, add a variable in Figma, export the tokens again, then use it in `src/components/Sidebar.module.css`.
 - [ ] **Chat box.** It's in the Figma sidebar but not on the site. The brief says to add it only once it works.
 - [ ] **AI Lab link.** Built but hidden. When the page exists, delete the `hidden: true` line in `src/data/links.ts`.
+- [ ] **Role line under each project.** Figma uses `text/muted`. The site uses `--color-text-secondary`, because the glow brought the contrast under 4.5:1 on Insellerate. Change it in Figma to match.
 
 ## Wheel
 

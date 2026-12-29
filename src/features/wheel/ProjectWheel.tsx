@@ -39,6 +39,7 @@ export function ProjectWheel({ paused, onFail }: ProjectWheelProps) {
       canvas: canvas.current!,
       area: area.current!,
       cardSpace: cardSpace.current!,
+      glass: document.getElementById('sidebar'),
       media: readyProjects,
       onChange(front, settled) {
         setFront(front)

@@ -4,6 +4,7 @@
 */
 import { wheel } from '../../config/wheel'
 import { createCard, type CardMedia } from './createCard'
+import { createGlow } from './glow'
 import {
   addScroll,
   brightness,
@@ -18,35 +19,8 @@ import {
   targetBend,
   wrap,
 } from './motion'
+import { createProgram } from './program'
 import { fragmentShader, vertexShader } from './shaders'
-
-/** Turns the text of one shader into a program part the graphics card can run */
-function compile(gl: WebGL2RenderingContext, type: number, source: string) {
-  const shader = gl.createShader(type)!
-  gl.shaderSource(shader, source)
-  gl.compileShader(shader)
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    throw new Error(`Shader: ${gl.getShaderInfoLog(shader)}`)
-  }
-  return shader
-}
-
-/** Joins the two shaders into one program */
-function createProgram(gl: WebGL2RenderingContext) {
-  const program = gl.createProgram()
-  const shaders = [
-    compile(gl, gl.VERTEX_SHADER, vertexShader),
-    compile(gl, gl.FRAGMENT_SHADER, fragmentShader),
-  ]
-  for (const shader of shaders) gl.attachShader(program, shader)
-  gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    throw new Error(`Program: ${gl.getProgramInfoLog(program)}`)
-  }
-  // The program has its own copy now
-  for (const shader of shaders) gl.deleteShader(shader)
-  return program
-}
 
 type WheelOptions = {
   canvas: HTMLCanvasElement
@@ -54,6 +28,8 @@ type WheelOptions = {
   area: HTMLElement
   /** An empty box where the resting card should go */
   cardSpace: HTMLElement
+  /** The sidebar. The cards cast some color under it, so its glass has something to blur. */
+  glass: HTMLElement | null
   media: CardMedia[]
   /** Called when another card comes to the front, or the wheel starts or settles */
   onChange: (front: number, settled: boolean) => void
@@ -78,13 +54,13 @@ const KEYS: Record<string, number> = {
  * Call stop to clean up. Returns null if this browser has no WebGL.
  */
 export function createWheel(options: WheelOptions) {
-  const { canvas, area, cardSpace, media, onChange, onOpen, onFail } = options
+  const { canvas, area, cardSpace, glass, media, onChange, onOpen, onFail } = options
   const gl = canvas.getContext('webgl2')
   if (!gl) return null
 
   // ---------- Set up the graphics card ----------
 
-  const program = createProgram(gl)
+  const program = createProgram(gl, vertexShader, fragmentShader)
   gl.useProgram(program)
   // Never let a far pixel cover a near one. A card can curl right round behind itself.
   gl.enable(gl.DEPTH_TEST)
@@ -107,6 +83,7 @@ export function createWheel(options: WheelOptions) {
     pullBack: uniform('pullBack'),
     bend: uniform('bend'),
     brightness: uniform('brightness'),
+    spill: uniform('spill'),
   }
   gl.uniform1f(uniform('viewerDistance'), wheel.viewerDistance)
 
@@ -124,7 +101,13 @@ export function createWheel(options: WheelOptions) {
   gl.enableVertexAttribArray(point)
   gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0)
 
-  const cards = media.map((item) => createCard(gl, item, wake))
+  const cards = media.map((item) =>
+    createCard(gl, item, () => {
+      lastChange = performance.now()
+      wake()
+    }),
+  )
+  const glow = createGlow(gl)
 
   // Wait for every still, so the opening spin has no gaps.
   // "Settled" means loaded or failed: one missing picture shouldn't stop the wheel.
@@ -140,6 +123,8 @@ export function createWheel(options: WheelOptions) {
   /** The middle of the front card, from the middle of the view: at rest, and as a wheel */
   let restCenter = { x: 0, y: 0 }
   let wheelCenter = { x: 0, y: 0 }
+  /** The sidebar's box, in px from the bottom left of the view. Null on phones. */
+  let glassBox: { x: number; y: number; width: number; height: number } | null = null
   /** From the middle of one card to the middle of the next, in px */
   let spacing = 1
 
@@ -161,6 +146,8 @@ export function createWheel(options: WheelOptions) {
   /** How far this drag has gone, in px. Hardly at all means it was a click. */
   let dragged = 0
   let paused = false
+  /** When a card last moved or got a new picture. The glow needs a moment to catch up. */
+  let lastChange = 0
 
   /** How many cards from the front a card is. Below 0 is above it. */
   function offsetOf(index: number) {
@@ -212,6 +199,9 @@ export function createWheel(options: WheelOptions) {
     const flatness = ease(1 - bend)
     const x = wheelCenter.x + (restCenter.x - wheelCenter.x) * flatness
     const y = wheelCenter.y + (restCenter.y - wheelCenter.y) * flatness
+    glow.draw({ view, card, center: { x, y }, flatness })
+
+    gl.useProgram(program)
     gl.uniform2f(uniforms.center, x, y)
     const textRoom = view.width <= wheel.narrowWidth ? wheel.narrowTextRoom : 0
 
@@ -220,7 +210,6 @@ export function createWheel(options: WheelOptions) {
     const stripLength = cards.length * spacing
     const tilt = ((wheel.tilt * Math.PI) / 180) * bend * (phone ? wheel.tiltPhone : 1)
     gl.uniform2f(uniforms.viewSize, view.width, view.height)
-    gl.uniform2f(uniforms.cardSize, card.width, card.height)
     // A smooth corner starts curving twice as far away as a round one
     const shorterSide = Math.min(card.width, card.height)
     gl.uniform1f(
@@ -240,12 +229,35 @@ export function createWheel(options: WheelOptions) {
       .filter(({ card }) => card.isReady())
       .sort((a, b) => Math.abs(b.offset) - Math.abs(a.offset))
 
-    for (const { card, offset } of farToNear) {
-      gl.uniform1f(uniforms.cardOffset, offset * (spacing + textRoom * flatness))
-      gl.uniform1f(uniforms.brightness, brightness(offset, cards.length, bend))
-      gl.bindTexture(gl.TEXTURE_2D, card.texture)
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, (wheel.cardSlices + 1) * 2)
+    function drawCards(list: typeof farToNear) {
+      if (!gl) return
+      for (const { card, offset } of list) {
+        gl.uniform1f(uniforms.cardOffset, offset * (spacing + textRoom * flatness))
+        gl.uniform1f(uniforms.brightness, brightness(offset, cards.length, bend))
+        gl.bindTexture(gl.TEXTURE_2D, card.texture)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, (wheel.cardSlices + 1) * 2)
+      }
     }
+
+    if (glassBox) {
+      // First, the color that spills under the sidebar: the same cards, but wide and blurry.
+      // "Scissor" cuts off everything outside a box. The depth buffer is off, so the real
+      // cards are always painted over this.
+      gl.enable(gl.SCISSOR_TEST)
+      gl.disable(gl.DEPTH_TEST)
+      const sharpness = canvas.width / view.width
+      const { x, y, width, height } = glassBox
+      gl.scissor(x * sharpness, y * sharpness, width * sharpness, height * sharpness)
+      gl.uniform2f(uniforms.cardSize, card.width * wheel.spillWidth, card.height * wheel.spillHeight)
+      gl.uniform2f(uniforms.spill, wheel.spillWidth, wheel.spillHeight)
+      drawCards(farToNear.filter(({ offset }) => Math.abs(offset) < wheel.spillReach))
+      gl.disable(gl.SCISSOR_TEST)
+      gl.enable(gl.DEPTH_TEST)
+    }
+
+    gl.uniform2f(uniforms.cardSize, card.width, card.height)
+    gl.uniform2f(uniforms.spill, 0, 0)
+    drawCards(farToNear)
   }
 
   // ---------- The loop: once per screen refresh, but only while there is something new ----------
@@ -256,6 +268,13 @@ export function createWheel(options: WheelOptions) {
   /** The number of the frame we are waiting for. 0 means the loop is asleep. */
   let nextFrame = 0
   let lastFrame = 0
+
+  /** Lets the glow follow whatever is at the front, or halfway between two cards */
+  function updateGlow(dt: number) {
+    const first = Math.floor(position)
+    const at = (index: number) => cards[((index % cards.length) + cards.length) % cards.length]
+    glow.update(at(first).texture, at(first + 1).texture, position - first, dt)
+  }
 
   function frame(now: number) {
     const dt = Math.max(0, now - lastFrame) / 1000
@@ -276,11 +295,14 @@ export function createWheel(options: WheelOptions) {
 
     playNearbyVideos()
     for (const card of cards) card.uploadNewFrame()
+    updateGlow(dt)
     draw()
     reportChange()
 
     const atRest = settling && position === target && bend === 0
-    nextFrame = atRest ? 0 : requestAnimationFrame(frame)
+    if (!atRest) lastChange = now
+    const glowDone = now - lastChange > wheel.glowSettle
+    nextFrame = atRest && glowDone ? 0 : requestAnimationFrame(frame)
   }
 
   function wake() {
@@ -412,6 +434,21 @@ export function createWheel(options: WheelOptions) {
 
   // ---------- Fit the window ----------
 
+  function measureGlass() {
+    glassBox = null
+    // On phones it is a bar across the top, with the cards right behind it
+    if (!glass || view.width <= wheel.spillMinWidth) return
+    const box = glass.getBoundingClientRect()
+    const from = canvas.getBoundingClientRect()
+    // A little smaller, so the square corners stay inside the sidebar's round ones
+    glassBox = {
+      x: box.left - from.left + wheel.spillInset,
+      y: from.bottom - box.bottom + wheel.spillInset,
+      width: Math.max(0, box.width - wheel.spillInset * 2),
+      height: Math.max(0, box.height - wheel.spillInset * 2),
+    }
+  }
+
   const resizeObserver = new ResizeObserver(() => {
     view = { width: canvas.clientWidth, height: canvas.clientHeight }
     const from = canvas.getBoundingClientRect()
@@ -425,6 +462,7 @@ export function createWheel(options: WheelOptions) {
     restCenter = middleOf(space)
     wheelCenter = middleOf(area.getBoundingClientRect())
     spacing = card.height + wheel.cardGap
+    measureGlass()
     // A canvas has its own pixel count. Sharp screens need more pixels than CSS px.
     const sharpness = Math.min(window.devicePixelRatio, wheel.maxSharpness)
     canvas.width = Math.round(view.width * sharpness)
@@ -435,6 +473,13 @@ export function createWheel(options: WheelOptions) {
   })
   resizeObserver.observe(canvas)
   resizeObserver.observe(cardSpace)
+
+  // The sidebar grows when it opens, and the color under it has to keep up
+  const glassObserver = new ResizeObserver(() => {
+    measureGlass()
+    wake()
+  })
+  if (glass) glassObserver.observe(glass)
 
   function setPaused(value: boolean) {
     paused = value
@@ -447,6 +492,8 @@ export function createWheel(options: WheelOptions) {
     cancelAnimationFrame(nextFrame)
     listeners.abort()
     resizeObserver.disconnect()
+    glassObserver.disconnect()
+    glow.stop()
     for (const card of cards) card.stop()
     gl.deleteBuffer(pointBuffer)
     gl.deleteProgram(program)

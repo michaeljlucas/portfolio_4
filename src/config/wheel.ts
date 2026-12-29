@@ -23,6 +23,23 @@ export const wheel = {
   cornerMaxShare: 0.17,
   /** Strength of the light behind the cards, 0 to 1 */
   glow: 0.63,
+  /** How quickly that light follows the video. Lower is calmer, so cuts don't flash. */
+  glowSpeed: 3.2,
+  /** How long it keeps moving after everything else has stopped, in ms */
+  glowSettle: 1800,
+  /** How far it reaches, as a share of the longer side of the window */
+  glowReach: 0.6,
+  /** It is worked out this many times smaller than the page. It's too soft to tell. */
+  glowShrink: 6,
+  /** The color under the sidebar: a copy of each card, this many times wider and taller */
+  spillWidth: 2.4,
+  spillHeight: 1.2,
+  /** Only cards within this many cards of the front cast it */
+  spillReach: 1.6,
+  /** How far inside the sidebar's edge it stops, in px */
+  spillInset: 8,
+  /** Up to this view width the sidebar is a bar on top, so there's none. Same as in the CSS. */
+  spillMinWidth: 640,
   /** How many cards of quick scrolling it takes to close the full wheel */
   scrollForFullWheel: 1.6,
   /** 1 = the cards close into a full circle */

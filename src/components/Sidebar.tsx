@@ -42,6 +42,8 @@ export function Sidebar() {
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <nav
       ref={nav}
+      // The wheel looks this up, to put some color behind the glass
+      id="sidebar"
       className={`${styles.sidebar} ${expanded ? styles.expanded : ''}`}
       aria-label="Main"
       onPointerEnter={(event) => {
