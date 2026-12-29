@@ -11,6 +11,9 @@ export const wheel = {
   cardSlices: 72,
   /** How far away the viewer is, in px. Closer makes the depth more dramatic. */
   viewerDistance: 1500,
+  /** Videos play on cards within this many cards of the front. Phones save their battery. */
+  playReach: 1.25,
+  playReachPhone: 0.6,
   /** Canvas pixels for each CSS px, at most. More costs a lot and is hard to see. */
   maxSharpness: 2,
   /** Card corner radius in px. Drawn as a smooth curve that reaches twice this far. */

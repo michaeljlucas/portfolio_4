@@ -3,6 +3,7 @@
   WebGL only draws triangles, so a card is a ladder of thin ones with a picture on them.
 */
 import { wheel } from '../../config/wheel'
+import { createCard, type CardMedia } from './createCard'
 import {
   addScroll,
   brightness,
@@ -54,22 +55,11 @@ function fitCard(viewWidth: number, viewHeight: number) {
   return { width, height: width * wheel.cardRatio }
 }
 
-/** A texture is a picture stored on the graphics card */
-function createTexture(gl: WebGL2RenderingContext) {
-  const texture = gl.createTexture()
-  gl.bindTexture(gl.TEXTURE_2D, texture)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-  // Use smaller copies when the card is drawn small, so it doesn't shimmer
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-  return texture
-}
-
 /**
- * Starts the wheel on the canvas, with one card for each image.
+ * Starts the wheel on the canvas, with one card for each project.
  * Call stop to clean up. Returns null if this browser has no WebGL.
  */
-export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[]) {
+export function createWheel(canvas: HTMLCanvasElement, media: CardMedia[]) {
   const gl = canvas.getContext('webgl2')
   if (!gl) return null
 
@@ -114,28 +104,14 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   gl.enableVertexAttribArray(point)
   gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0)
 
-  const cards = imageAddresses.map(() => ({ texture: createTexture(gl), ready: false }))
-
-  async function loadImage(card: (typeof cards)[number], address: string) {
-    const image = new Image()
-    image.src = address
-    await image.decode()
-    // It may finish loading after the page has moved on
-    if (!gl || stopped) return
-    gl.bindTexture(gl.TEXTURE_2D, card.texture)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
-    gl.generateMipmap(gl.TEXTURE_2D)
-    card.ready = true
-  }
+  const cards = media.map((item) => createCard(gl, item, wake))
 
   // Wait for every still, so the opening spin has no gaps.
   // "Settled" means loaded or failed: one missing picture shouldn't stop the wheel.
-  Promise.allSettled(cards.map((card, index) => loadImage(card, imageAddresses[index]))).then(
-    () => {
-      started = true
-      wake()
-    },
-  )
+  Promise.allSettled(cards.map((card) => card.loadStill())).then(() => {
+    started = true
+    wake()
+  })
 
   // ---------- Where everything is ----------
 
@@ -160,6 +136,23 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   /** Where the finger or mouse was last seen while dragging */
   let dragY: number | null = null
 
+  /** How many cards from the front a card is. Below 0 is above it. */
+  function offsetOf(index: number) {
+    return wrap(index - position, cards.length)
+  }
+
+  function isPhone() {
+    return view.width < wheel.phoneWidth
+  }
+
+  /** Only the videos near the front play, and none while the tab is hidden */
+  function playNearbyVideos() {
+    const reach = isPhone() ? wheel.playReachPhone : wheel.playReach
+    cards.forEach((card, index) => {
+      card.setPlaying(!document.hidden && Math.abs(offsetOf(index)) < reach)
+    })
+  }
+
   // ---------- Draw ----------
 
   function draw() {
@@ -168,7 +161,7 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 
     // Everything here grows with the bend, so at rest there is no tilt at all
-    const phone = view.width < wheel.phoneWidth
+    const phone = isPhone()
     const stripLength = cards.length * spacing
     const tilt = ((wheel.tilt * Math.PI) / 180) * bend * (phone ? wheel.tiltPhone : 1)
     gl.uniform2f(uniforms.viewSize, view.width, view.height)
@@ -188,19 +181,19 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
 
     // Paint the far cards first. Soft edges mix with what's behind them, so it must be there.
     const farToNear = cards
-      .map((card, index) => ({ ...card, offset: wrap(index - position, cards.length) }))
-      .filter(({ ready }) => ready)
+      .map((card, index) => ({ card, offset: offsetOf(index) }))
+      .filter(({ card }) => card.isReady())
       .sort((a, b) => Math.abs(b.offset) - Math.abs(a.offset))
 
-    for (const { texture, offset } of farToNear) {
+    for (const { card, offset } of farToNear) {
       gl.uniform1f(uniforms.cardOffset, offset * spacing)
       gl.uniform1f(uniforms.brightness, brightness(offset, cards.length, bend))
-      gl.bindTexture(gl.TEXTURE_2D, texture)
+      gl.bindTexture(gl.TEXTURE_2D, card.texture)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, (wheel.cardSlices + 1) * 2)
     }
   }
 
-  // ---------- The loop: once per screen refresh, but only while something moves ----------
+  // ---------- The loop: once per screen refresh, but only while there is something new ----------
 
   /** True once the pictures are in */
   let started = false
@@ -226,6 +219,8 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
     bend = next.bend
     bendSpeed = next.speed
 
+    playNearbyVideos()
+    for (const card of cards) card.uploadNewFrame()
     draw()
 
     const atRest = settling && position === target && bend === 0
@@ -291,6 +286,16 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   // Fires when the finger lifts, and also if the browser takes over the gesture
   canvas.addEventListener('lostpointercapture', () => (dragY = null), { signal })
 
+  // A hidden tab gets no frames, so the loop can't pause the videos itself
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) for (const card of cards) card.setPlaying(false)
+      else wake()
+    },
+    { signal },
+  )
+
   // ---------- Fit the window ----------
 
   const resizeObserver = new ResizeObserver(() => {
@@ -303,6 +308,7 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
     canvas.height = Math.round(view.height * sharpness)
     // Changing the size empties the canvas, so draw now rather than next frame
     draw()
+    wake()
   })
   resizeObserver.observe(canvas)
 
@@ -312,7 +318,7 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
     cancelAnimationFrame(nextFrame)
     listeners.abort()
     resizeObserver.disconnect()
-    for (const { texture } of cards) gl.deleteTexture(texture)
+    for (const card of cards) card.stop()
     gl.deleteBuffer(pointBuffer)
     gl.deleteProgram(program)
   }
