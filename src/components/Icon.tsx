@@ -1,5 +1,7 @@
 import aiLab from '../assets/icons/ai-lab.svg?raw'
+import arrowLeft from '../assets/icons/arrow-left.svg?raw'
 import arrowOut from '../assets/icons/arrow-out.svg?raw'
+import arrowRight from '../assets/icons/arrow-right.svg?raw'
 import chat from '../assets/icons/chat.svg?raw'
 import document from '../assets/icons/document.svg?raw'
 import people from '../assets/icons/people.svg?raw'
@@ -7,7 +9,9 @@ import styles from './Icon.module.css'
 
 const icons = {
   'ai-lab': aiLab,
+  'arrow-left': arrowLeft,
   'arrow-out': arrowOut,
+  'arrow-right': arrowRight,
   chat,
   document,
   people,

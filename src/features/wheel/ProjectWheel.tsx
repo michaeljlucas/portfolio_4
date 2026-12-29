@@ -112,7 +112,9 @@ export function ProjectWheel({ paused, openIndex, onFail }: ProjectWheelProps) {
         // The key gives each project a new page, so it starts at the top.
         // tabIndex -1 lets our code move the keyboard here, without adding a Tab stop.
         <div key={study} ref={studyPage} className={styles.study} tabIndex={-1} inert={!open}>
-          <CaseStudy project={readyProjects[study]} />
+          <div className={styles.studyPage}>
+            <CaseStudy project={readyProjects[study]} />
+          </div>
         </div>
       )}
     </div>

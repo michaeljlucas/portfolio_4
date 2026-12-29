@@ -9,7 +9,7 @@ export function ProjectList({ paused }: { paused: boolean }) {
   return (
     <ul className={styles.list}>
       {readyProjects.map((project) => (
-        <li key={project.slug} className={styles.project}>
+        <li key={project.slug} id={project.slug} className={styles.project}>
           {/* For the mouse only. Keyboards and screen readers use the button below. */}
           <Link to={`/work/${project.slug}`} tabIndex={-1} aria-hidden="true">
             <ProjectVideo src={project.video} poster={project.poster} paused={paused} />

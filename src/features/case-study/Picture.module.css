@@ -1,0 +1,39 @@
+.picture {
+  display: grid;
+  gap: var(--space-md);
+  width: 100%;
+  margin: 0;
+}
+
+.image,
+.empty {
+  composes: smoothCorners from '../../styles/surfaces.module.css';
+  --corner: var(--radius-feature);
+  width: 100%;
+  background: var(--color-bg-card);
+}
+
+.image {
+  display: block;
+  /* The width and height in the HTML give the shape, so nothing jumps while it loads */
+  height: auto;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+}
+
+.empty,
+.caption {
+  color: var(--color-text-muted);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+}
+
+@media (max-width: 640px) {
+  .image,
+  .empty {
+    --corner: var(--radius-panel);
+  }
+}

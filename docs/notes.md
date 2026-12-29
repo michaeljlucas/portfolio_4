@@ -15,6 +15,18 @@ The bigger list of what's needed before launch is at the end of `build-brief.md`
 
 - [ ] **How the motion feels.** Right enough for now. Tune it again once the project name, description and button are on screen. The settings are in `src/config/wheel.ts`; start with `scrollForFullWheel`, `flattenSpeed` and `settleDelay`.
 
+## Case studies
+
+Your reminders and empty image slots show with `npm run dev`, and never on the live site.
+
+- [ ] **Create 3, Problem.** What was wrong with the version before it?
+- [ ] **Create 3, Outcome.** What happened after launch?
+- [ ] **Create 3, Library.** Four images for the carousel, with captions. Until then the live page shows only the text.
+- [ ] **Create 3, System.** Designed in Figma but not built. It needs the real colors, icons and a component.
+- [ ] **The other four projects.** They need facts, a three-part summary, and a one-word `tag` for each section. Without tags, the navigation shows the full titles, which are too long for it.
+- [ ] **Phone spacing.** The section tags stick under the top bar. Check the spacing, and the page text that shows around the bar while scrolling.
+- [ ] **Subtitle size in Figma.** The site uses the h3 token (28 on 36). Figma's h3 style is typed in as 24 on 28.
+
 ## Icons
 
 - [ ] **Redraw all five.** The arrow is bolder than the others. Replace the files in `src/assets/icons/`, keeping the names, the sizes (20px, arrow 16px) and `currentColor` instead of fixed colors.

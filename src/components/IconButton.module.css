@@ -1,0 +1,11 @@
+.button {
+  composes: button from './Button.module.css';
+  justify-content: center;
+  width: var(--size-control-md);
+  padding: 0;
+}
+
+.button[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}

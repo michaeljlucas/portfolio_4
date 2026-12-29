@@ -1,31 +1,132 @@
 .study {
+  /* How far below the top of the window a section stops when you jump to it */
+  --section-top: var(--space-3xl);
+  /* Keeps the layers in here below the sidebar */
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--page-section-gap);
+  max-width: 1240px;
+  margin: 0 auto;
+  /* On top of the page's own margin */
+  padding: var(--space-xl) 0;
+}
+
+.intro {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-xl);
-  max-width: 68ch;
-  margin: 0 auto;
+  gap: var(--space-3xl);
+}
+
+.heading {
+  display: grid;
+  gap: var(--space-md);
 }
 
 .title,
-.role,
-.overview {
+.description,
+.overview,
+.label,
+.text {
   margin: 0;
 }
 
 .title {
-  font-size: var(--type-h1-size);
-  font-weight: var(--type-h1-weight);
-  line-height: var(--type-h1-line-height);
-  letter-spacing: var(--type-h1-tracking);
+  font-family: var(--type-display-family);
+  font-size: var(--type-display-size);
+  font-weight: var(--type-display-weight);
+  line-height: var(--type-display-line-height);
+  letter-spacing: var(--type-display-tracking);
 }
 
-.role {
-  color: var(--color-text-muted);
+.description {
+  color: var(--color-text-secondary);
+  font-family: var(--type-h3-family);
+  font-size: var(--type-h3-size);
+  font-weight: var(--type-h3-weight);
+  line-height: var(--type-h3-line-height);
+  letter-spacing: var(--type-h3-tracking);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2xl);
+  width: 100%;
+  margin: 0;
+}
+
+.part {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+  padding-top: var(--space-lg);
+  border-top: var(--stroke-default) solid var(--color-border-default);
+}
+
+.label {
+  color: var(--color-text-accent);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line-height);
+}
+
+.text,
+.overview {
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-line-height);
 }
 
 .overview {
+  max-width: 720px;
   color: var(--color-text-secondary);
-  font-size: var(--type-body-lg-size);
-  line-height: var(--type-body-lg-line-height);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: var(--space-2xl);
+}
+
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--page-section-gap);
+}
+
+/* No room for the navigation at the side, so it becomes a row of tags. Same as SectionNav. */
+@media (max-width: 1023px) {
+  .study {
+    /* The row of tags, and some air */
+    --section-top: calc(var(--size-control-md) + var(--space-md) * 2 + var(--space-xl));
+  }
+
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--page-section-gap) - var(--space-md));
+  }
+}
+
+@media (max-width: 640px) {
+  .study {
+    /* The sidebar is a bar across the top here, with the tags under it */
+    --section-top: calc(
+      var(--sidebar-top) + var(--size-control-md) + var(--space-md) + var(--space-xl)
+    );
+    padding-top: var(--space-md);
+  }
+
+  .intro {
+    gap: var(--space-2xl);
+  }
+
+  .heading {
+    gap: var(--space-sm);
+  }
+
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
 }

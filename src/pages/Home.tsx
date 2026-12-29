@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMatch } from 'react-router'
 import { Button } from '../components/Button'
 import { ProjectList } from '../components/ProjectList'
@@ -26,9 +26,28 @@ export function Home() {
   const open = index >= 0
   const plain = reducedMotion || wheelFailed
 
+  // The wheel moves the keyboard itself. Without it, do that here: into a case study when it
+  // opens, and back to that project's button when it closes. Never when the page first loads.
+  const page = useRef<HTMLDivElement>(null)
+  const lastSlug = useRef(slug)
+  useEffect(() => {
+    if (slug === lastSlug.current) return
+    const from = lastSlug.current
+    lastSlug.current = slug
+    if (!plain) return
+    if (slug) page.current?.focus()
+    else if (from) document.getElementById(from)?.querySelector('button')?.focus()
+  }, [slug, plain])
+
   if (slug && !open) return <NotFound />
   // Without the wheel, a case study is simply another page
-  if (plain && open) return <CaseStudy project={readyProjects[index]} />
+  if (plain && open) {
+    return (
+      <div key={slug} ref={page} className={styles.page} tabIndex={-1}>
+        <CaseStudy project={readyProjects[index]} />
+      </div>
+    )
+  }
 
   return (
     <>

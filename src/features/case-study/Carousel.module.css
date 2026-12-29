@@ -1,0 +1,83 @@
+.carousel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+.row {
+  composes: smoothCorners from '../../styles/surfaces.module.css';
+  --corner: var(--radius-feature);
+  /* So a slide's position is counted from here */
+  position: relative;
+  display: flex;
+  gap: var(--space-lg);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  /* Always stops with a slide in the middle, never between two */
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+/* Not full width, so part of the next one always shows */
+.slide {
+  flex: none;
+  width: 86%;
+  opacity: 0.45;
+  scroll-snap-align: center;
+  transition: opacity 300ms;
+}
+
+.current {
+  opacity: 1;
+}
+
+.controls,
+.status,
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.status {
+  flex: 1;
+  justify-content: space-between;
+}
+
+.caption,
+.count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+}
+
+.count {
+  flex: none;
+  color: var(--color-text-secondary);
+  font-weight: var(--type-label-weight);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Phones swipe instead */
+@media (max-width: 640px) {
+  .row {
+    --corner: var(--radius-panel);
+    gap: var(--space-md);
+  }
+
+  .slide {
+    width: 89%;
+  }
+
+  .buttons {
+    display: none;
+  }
+}

@@ -29,8 +29,6 @@
   overflow-y: auto;
   /* Reaching the end shouldn't scroll anything behind it */
   overscroll-behavior: contain;
-  padding: var(--page-margin);
-  padding-left: var(--sidebar-left);
   /* The wheel sets this while opening and closing */
   opacity: var(--study-opacity, 1);
 }
@@ -40,8 +38,21 @@
   outline: none;
 }
 
-@media (max-width: 640px) {
+/* The same margins as every other page. See App.module.css. */
+.studyPage {
+  padding: var(--page-margin);
+  padding-left: var(--sidebar-left);
+}
+
+/* Jumping to a section glides there */
+@media (prefers-reduced-motion: no-preference) {
   .study {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (max-width: 640px) {
+  .studyPage {
     padding-top: var(--sidebar-top);
     padding-left: var(--page-margin);
   }

@@ -1,15 +1,36 @@
 /** An image with its real pixel size, so the page never jumps while it loads. */
 export type StudyImage = {
-  src: string
+  /** null is an empty slot, for an image that is still to be made */
+  src: string | null
   width: number
   height: number
+  /** Describes the picture for people who can't see it */
   alt: string
+  /** Shown under the picture */
+  caption?: string
 }
 
+/** A small label with a line of text, like "Company: Bitcentral" */
+export type Fact = {
+  label: string
+  text: string
+}
+
+/** Only the title, body and images are required. The page skips whatever is missing. */
 export type StudySection = {
+  /** One word, shown above the title and in the navigation. Without it, the title is used. */
+  tag?: string
   title: string
   body: string
+  /** The steps from start to finish */
+  steps?: Fact[]
+  /** Something seen with real users, and what changed because of it */
+  insight?: { saw: string; changed: string }
   images: StudyImage[]
+  /** Three to six views of the same screen */
+  carousel?: StudyImage[]
+  /** A reminder to write something. Only ever set while developing: see DRAFT below. */
+  note?: string
 }
 
 export type Project = {
@@ -22,11 +43,19 @@ export type Project = {
   video: string
   /** Still shown until the video loads */
   poster: string
-  overview: string
+  /** Role, company, platform and years. Without them, the role line is used. */
+  facts?: Fact[]
+  /** The whole story in three short parts */
+  summary?: Fact[]
+  /** Introduces projects that don't have a summary yet */
+  overview?: string
   hero: StudyImage | null
   sections: StudySection[]
   status: 'ready' | 'draft'
 }
+
+/** True with npm run dev, false on the live site, where the build removes what depends on it */
+const DRAFT = import.meta.env.DEV
 
 /** In wheel order. Text comes from the previous portfolio and still needs an edit. */
 export const projects: Project[] = [
@@ -37,73 +66,120 @@ export const projects: Project[] = [
     role: "Bitcentral. Design, prototyping and front-end React.",
     video: "/video/create3.mp4",
     poster: "/video/create3.jpg",
-    overview: "Create is Bitcentral's browser-based proxy editor used by thousands of broadcast journalists and editors at major U.S. television networks, including Nexstar Media Group — the largest TV station owner in the country. Create 3 was a full generational redesign of the product, built to modernize the editing experience for fast-paced, always-on newsroom environments where speed, collaboration, and reliability aren't optional.",
+    facts: [
+      { label: "Role", text: "Sole UI/UX designer, front-end React" },
+      { label: "Company", text: "Bitcentral" },
+      { label: "Platform", text: "Desktop web" },
+      { label: "Years", text: "2020 to 2024" },
+    ],
     hero: {
       src: "/images/studies/create3_14.jpg",
       width: 1600,
       height: 900,
-      alt: "Create 3, main view",
+      alt: "Create 3 on a laptop, with folders, a video player and a timeline of green clips",
+      caption: "Create 3, main view",
     },
+    summary: [
+      { label: "Problem", text: "A full redesign of a live newsroom tool, starting from a rough set of requirements." },
+      { label: "Approach", text: "Wireframes for clarity, clickable prototypes for the hard parts, and time in the editing bay with real editors." },
+      { label: "Outcome", text: "Styled React components that became the template for the dev team to build upon." },
+    ],
     sections: [
       {
-        title: "Signup, Sign-in & Dashboard",
-        body: "Mockups below display the onboarding journey, from the initial user signup, to the dashboard that would appear upon sign-in to a seasoned user. As accounts were driven by B2B contracts by Bitcentral's sales team, the self guided signup webpage was never implemented.",
-        images: [
-          {
-            src: "/images/studies/create3_1.jpg",
-            width: 1600,
-            height: 900,
-            alt: "Signup, Sign-in & Dashboard",
-          },
-          {
-            src: "/images/studies/create3_2.jpg",
-            width: 1600,
-            height: 900,
-            alt: "Signup, Sign-in & Dashboard",
-          },
-        ],
+        tag: "Background",
+        title: "Newsrooms edit video against a live broadcast.",
+        body: "Create is Bitcentral's browser-based video editor, used by thousands of broadcast journalists and editors at major U.S. television networks. Create 3 was a full redesign of it.",
+        images: [],
       },
       {
-        title: "Ingesting Assets",
-        body: "Before any video assets can be sequenced on the timeline, it must be categorized and tagged for search. Afterwards, it is ingested in for the making of video proxies, lower resolution smaller files that allow for faster scrubbing and delay-free editing on the timeline. The product owner particularly emphasized the importance of categorization for sharing video assets among affiliate and member stations. We worked alongside one another in designing a friction-free workflow for this otherwise tedious task required of reporters.",
-        images: [
-          {
-            src: "/images/studies/create3_26.jpg",
-            width: 1600,
-            height: 854,
-            alt: "Ingesting Assets",
-          },
-        ],
+        tag: "Problem",
+        title: "All I had to start with was a rough set of requirements.",
+        body: "I had to interpret them into a tangible design that developers could build and editors could work in every day.",
+        images: [],
+        note: DRAFT
+          ? "Fill in: what was wrong with the version before Create 3? One or two things editors struggled with."
+          : undefined,
       },
       {
-        title: "Timeline Editor and Player",
-        body: "The Timeline Editor in particular required many prototypes and mockups to help communicate sequence editing functionality to developers. Many workflows and functions are unique to video editing, such as a ripple edit. I worked alongside a workflow expert, a former Hollywood movie editor, and got one-on-one feedback from news reporters at LA station KPPC.",
+        tag: "Research",
+        title: "Good editors work by hotkey, right up to air.",
+        body: "I got behind the editing bay at KTTV and got feedback from reporters in person. It made tangible the real people operating the software we designed for.",
+        insight: {
+          saw: "Proficient editors relied on familiar hotkeys to churn out changes fast, right up to the deadline of live broadcast.",
+          changed: "We matched shortcuts editors already knew from other software and displayed them in tooltips. The changes shipped.",
+        },
+        images: [],
+      },
+      {
+        tag: "Approach",
+        title: "I made the hard parts clickable.",
+        body: "The timeline took the most prototypes and mockups, because functions like a ripple edit are unique to video editing. I worked alongside a workflow expert, a former Hollywood movie editor.",
+        steps: [
+          { label: "Start", text: "Rough requirements" },
+          { label: "Then", text: "Wireframes" },
+          { label: "Then", text: "Interactive prototypes" },
+          { label: "Handed over", text: "Styled React components" },
+        ],
         images: [
           {
             src: "/images/studies/create3_30.jpg",
             width: 1600,
             height: 1200,
-            alt: "Timeline Editor and Player",
+            alt: "Two clips on the timeline, with their audio drawn as green waves and a playhead across the tracks",
+            caption: "Timeline tracks and playhead",
           },
           {
             src: "/images/studies/create3_29.jpg",
             width: 1600,
             height: 1200,
-            alt: "Timeline Editor and Player",
+            alt: "Three labeled diagrams: one clip being resized, and two of a clip being dragged",
+            caption: "How clips resize and drag, drawn up for developers",
           },
         ],
       },
       {
-        title: "Graphic Editor for Titles and Lower-Thirds",
-        body: "High fidelity clickable prototypes were created to detail workflows for adding lower-thirds graphics, the often used graphics employed by news stations: 'Breaking News', stock tickers and weather alerts. In addition to lower-thirds, a graphic editor was designed for the creation of titles display at the beginning of segments and images. Lastly, a video recorder was designed for the use by reporters and their interviewees.",
+        tag: "Ingest",
+        title: "Nobody can find a clip that isn't tagged.",
+        body: "Before a video can go on the timeline, it has to be categorized and tagged, so other stations can find it. That is tedious work for a reporter. I worked with the product owner to make it as friction-free as we could.",
         images: [
           {
-            src: "/images/studies/create3_4.jpg",
+            src: "/images/studies/create3_26.jpg",
             width: 1600,
-            height: 900,
-            alt: "Graphic Editor for Titles and Lower-Thirds",
+            height: 854,
+            alt: "The Ingest screen: stations on the left, a grid of wildfire clips, and a form with a preview on the right",
+            caption: "Choosing clips on the left, tagging them on the right",
           },
         ],
+      },
+      {
+        tag: "Library",
+        title: "Searching needed more room.",
+        body: "The library is where a station records, sorts and organizes its video. Clips for one story can be kept together in a bin. The expanded view hides the timeline to give search the space.",
+        images: [],
+        carousel: DRAFT
+          ? [1, 2, 3, 4].map((number) => ({
+              src: null,
+              width: 880,
+              height: 480,
+              alt: `create3_library_${number}.jpg`,
+              caption: number === 1 ? "Browsing clips, with story bins first" : `Caption ${number}, still to write`,
+            }))
+          : undefined,
+      },
+      {
+        tag: "Outcome",
+        title: "My components became the team's starting point.",
+        body: "I delivered styled React components, not just pictures of them. They became the template for the dev team to build upon.",
+        images: [],
+        note: DRAFT
+          ? "Fill in: what happened after launch? Which stations used it, what editors said, or what the team kept building on. No numbers unless you can back them up."
+          : undefined,
+      },
+      {
+        tag: "Learned",
+        title: "Design for the person who uses it all day.",
+        body: "Visiting a station taught me to account for power users, and made tangible the real people operating the software we designed for.",
+        images: [],
       },
     ],
     status: "ready",

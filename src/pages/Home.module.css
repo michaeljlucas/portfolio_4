@@ -10,3 +10,8 @@
 .away {
   opacity: 0;
 }
+
+/* It gets the focus as a whole page, so a ring around it says nothing */
+.page:focus-visible {
+  outline: none;
+}
