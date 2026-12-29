@@ -1,5 +1,6 @@
 import { ButtonLink } from '../../components/ButtonLink'
 import { readyProjects, type Project } from '../../data/projects'
+import { usePageTitle } from '../../hooks/usePageTitle'
 import { Facts } from './Facts'
 import { NextProject } from './NextProject'
 import { Picture } from './Picture'
@@ -9,6 +10,8 @@ import styles from './CaseStudy.module.css'
 
 /** One case study. Everything on it comes from data/projects.ts. */
 export function CaseStudy({ project }: { project: Project }) {
+  usePageTitle(project.title)
+
   // After the last project comes the first one again
   const next = readyProjects[(readyProjects.indexOf(project) + 1) % readyProjects.length]
   const facts = project.facts ?? [{ label: 'Role', text: project.role }]

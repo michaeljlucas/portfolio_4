@@ -20,6 +20,7 @@ export function PictureFrame({ image, eager = false }: { image: StudyImage; eage
       alt={alt}
       // Lazy pictures load only when you scroll near them
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : 'auto'}
     />
   )
 }

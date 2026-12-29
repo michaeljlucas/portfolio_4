@@ -48,7 +48,10 @@ Your reminders and empty image slots show with `npm run dev`, and never on the l
 ## Fonts
 
 - [ ] **EB Garamond.** The `--type-title-*` tokens use it, but only Inter is loaded, so those titles would show in Georgia.
-- [ ] **Google Fonts or our own files.** Hosting the fonts ourselves avoids relying on another server. Decide by step 9.
+
+## Speed
+
+- [ ] **Case study pictures.** Phones download the full 1600px files. Smaller copies would save about 400 KB on Create 3. Make them once the pictures are final.
 
 ## Still to test
 

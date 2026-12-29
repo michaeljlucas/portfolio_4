@@ -1,5 +1,16 @@
 /* Base styles for the whole site. Every value comes from tokens.css. */
 
+/*
+  Inter, from our own site instead of Google's. One file holds every weight from 400 to 500.
+  "swap" shows the text in a system font until it arrives. Western European letters only.
+*/
+@font-face {
+  font-family: 'Inter';
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin.woff2') format('woff2');
+}
+
 :root {
   /* How much the sidebar covers: its size, plus a gap on both sides of it */
   --sidebar-left: calc(
