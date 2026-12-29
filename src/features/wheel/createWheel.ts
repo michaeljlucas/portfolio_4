@@ -79,12 +79,16 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
   gl.useProgram(program)
   // Never let a far pixel cover a near one. A card can curl right round behind itself.
   gl.enable(gl.DEPTH_TEST)
+  // Let the soft edges of a card mix with what is already behind them
+  gl.enable(gl.BLEND)
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
   // The values we send to the shaders, by the names they have there
   const uniform = (name: string) => gl.getUniformLocation(program, name)
   const uniforms = {
     cardSize: uniform('cardSize'),
     cardOffset: uniform('cardOffset'),
+    cornerReach: uniform('cornerReach'),
     viewSize: uniform('viewSize'),
     curvature: uniform('curvature'),
     wheelDepth: uniform('wheelDepth'),
@@ -169,6 +173,12 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
     const tilt = ((wheel.tilt * Math.PI) / 180) * bend * (phone ? wheel.tiltPhone : 1)
     gl.uniform2f(uniforms.viewSize, view.width, view.height)
     gl.uniform2f(uniforms.cardSize, card.width, card.height)
+    // A smooth corner starts curving twice as far away as a round one
+    const shorterSide = Math.min(card.width, card.height)
+    gl.uniform1f(
+      uniforms.cornerReach,
+      Math.min(wheel.cornerRadius * 2, shorterSide * wheel.cornerMaxShare),
+    )
     gl.uniform1f(uniforms.curvature, curvature(bend, stripLength))
     gl.uniform1f(uniforms.wheelDepth, (stripLength / (2 * Math.PI)) * bend)
     gl.uniform1f(uniforms.tilt, tilt)
@@ -176,7 +186,7 @@ export function createWheel(canvas: HTMLCanvasElement, imageAddresses: string[])
     gl.uniform1f(uniforms.pullBack, (phone ? wheel.pullBackPhone : wheel.pullBack) * bend)
     gl.uniform1f(uniforms.bend, bend)
 
-    // Paint the far cards first. Soft edges, coming in part 6, need what's behind them in place.
+    // Paint the far cards first. Soft edges mix with what's behind them, so it must be there.
     const farToNear = cards
       .map((card, index) => ({ ...card, offset: wrap(index - position, cards.length) }))
       .filter(({ ready }) => ready)

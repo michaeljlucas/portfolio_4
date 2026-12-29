@@ -69,6 +69,8 @@ in vec2 imagePoint;
 in vec3 place;
 in vec3 facing;
 uniform sampler2D image;
+uniform vec2 cardSize;    // in px
+uniform float cornerReach; // how far along each edge the corner's curve starts, in px
 uniform float bend;       // 0 is flat, 1 is the full wheel
 uniform float brightness; // 0 is black, 1 is normal
 uniform float viewerDistance;
@@ -79,7 +81,29 @@ const vec3 LIGHT = vec3(-0.15, 0.35, 1.0);
 // A second light from higher up, only for the shine
 const vec3 SHINE = vec3(-0.2, 0.75, 0.8);
 
+// How square the corner is. 2 would be a circle. This is the same curve as
+// superellipse(2.13) in our CSS, because 2 to the power of 2.13 is 4.38.
+const float SQUARENESS = 4.38;
+
+/** How far outside the card's edge this pixel is, in px. Below 0 is inside. */
+float outside() {
+  // Using abs() folds the card in four, so one corner does for all of them
+  vec2 fromMiddle = abs(imagePoint - 0.5) * cardSize;
+  vec2 curveStart = cardSize * 0.5 - cornerReach;
+  vec2 intoCorner = max(fromMiddle - curveStart, 0.0) / cornerReach;
+  float curve = pow(pow(intoCorner.x, SQUARENESS) + pow(intoCorner.y, SQUARENESS), 1.0 / SQUARENESS);
+  return (curve - 1.0) * cornerReach;
+}
+
 void main() {
+  // Fade out over the last pixel, so the edge is smooth and not a staircase.
+  // fwidth() says how much the distance changes from one screen pixel to the next.
+  float edge = outside();
+  float onePixel = max(fwidth(edge), 0.001);
+  float cover = 1.0 - smoothstep(-onePixel, 0.0, edge);
+  // Skip empty pixels completely, so they can't hide the cards behind them
+  if (cover < 0.01) discard;
+
   vec3 surface = normalize(facing);
   vec3 toViewer = normalize(vec3(0.0, 0.0, viewerDistance) - place);
   vec3 picture = texture(image, imagePoint).rgb;
@@ -100,5 +124,6 @@ void main() {
     picture = mix(picture, picture * light + shine, bend);
   }
 
-  color = vec4(picture * brightness, 1.0);
+  // The color is already multiplied by the cover, which is how browsers blend a canvas
+  color = vec4(picture * brightness, 1.0) * cover;
 }`

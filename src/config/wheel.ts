@@ -15,6 +15,8 @@ export const wheel = {
   maxSharpness: 2,
   /** Card corner radius in px. Drawn as a smooth curve that reaches twice this far. */
   cornerRadius: 32,
+  /** On small cards, the most of the shorter side a corner's curve may take, 0 to 1 */
+  cornerMaxShare: 0.17,
   /** Strength of the light behind the cards, 0 to 1 */
   glow: 0.63,
   /** How many cards of quick scrolling it takes to close the full wheel */
