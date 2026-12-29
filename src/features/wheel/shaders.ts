@@ -101,6 +101,13 @@ float outside() {
   return (curve - 1.0) * cornerReach;
 }
 
+/** Which part of the picture to show. A card that is too short for it crops the top and bottom. */
+vec2 cropped() {
+  vec2 pictureSize = vec2(textureSize(image, 0));
+  float shown = (cardSize.y / cardSize.x) / (pictureSize.y / pictureSize.x);
+  return vec2(imagePoint.x, (imagePoint.y - 0.5) * min(shown, 1.0) + 0.5);
+}
+
 /** The color a card casts to its left, under the sidebar: its picture, mirrored and blurry */
 vec4 spilledLight() {
   // This copy is bigger than the card, so work out where the card itself would be
@@ -130,7 +137,7 @@ void main() {
 
   vec3 surface = normalize(facing);
   vec3 toViewer = normalize(vec3(0.0, 0.0, viewerDistance) - place);
-  vec3 picture = texture(image, imagePoint).rgb;
+  vec3 picture = texture(image, cropped()).rgb;
 
   // dot() compares two directions: 1 is the same way, 0 is side on, below 0 is facing away
   float towardViewer = dot(surface, toViewer);

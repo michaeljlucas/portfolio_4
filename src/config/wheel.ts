@@ -38,8 +38,9 @@ export const wheel = {
   spillReach: 1.6,
   /** How far inside the sidebar's edge it stops, in px */
   spillInset: 8,
-  /** Up to this view width the sidebar is a bar on top, so there's none. Same as in the CSS. */
-  spillMinWidth: 640,
+  /** Up to this view width, in px, the sidebar is a bar on top. No color under it, and the
+      button sits at the bottom of the window. Same as in the CSS. */
+  topBarWidth: 640,
   /** How many cards of quick scrolling it takes to close the full wheel */
   scrollForFullWheel: 1.6,
   /** 1 = the cards close into a full circle */

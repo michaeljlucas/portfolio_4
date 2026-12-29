@@ -27,6 +27,10 @@ Your reminders and empty image slots show with `npm run dev`, and never on the l
 - [ ] **Phone spacing.** The section tags stick under the top bar. Check the spacing, and the page text that shows around the bar while scrolling.
 - [ ] **Subtitle size in Figma.** The site uses the h3 token (28 on 36). Figma's h3 style is typed in as 24 on 28.
 
+## Wheel on phones
+
+- [ ] **Pagination pills.** They lie over the video and are hard to see on some, like 360 Estates and Insellerate Marketing. One idea: white pills with a soft shadow.
+
 ## Icons
 
 - [ ] **Redraw all five.** The arrow is bolder than the others. Replace the files in `src/assets/icons/`, keeping the names, the sizes (20px, arrow 16px) and `currentColor` instead of fixed colors.

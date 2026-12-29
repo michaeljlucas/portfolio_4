@@ -127,3 +127,41 @@
     margin-top: var(--space-xs);
   }
 }
+
+/* Phones: the card sits near the top, the text under it, and the button at the very bottom */
+@media (max-width: 640px) {
+  .area {
+    /* One column as wide as the top bar. The bottom padding keeps clear of the buttons. */
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: start;
+    gap: 0;
+    padding: 0 0 calc(var(--size-control-md) + var(--space-md) + var(--space-sm));
+  }
+
+  /* Space above the card. On short phones this gives way first, and then the card's height. */
+  .area::before {
+    flex: 0 1000 6svh;
+    content: '';
+  }
+
+  .cardSpace {
+    position: relative;
+    min-height: 0;
+  }
+
+  .info {
+    flex: none;
+    margin-top: var(--space-lg);
+    /* Only fades. Moving it would carry the button along, away from the window's edge. */
+    transform: none;
+  }
+
+  /* Level with the pause button, which is on the right */
+  .info button {
+    position: fixed;
+    bottom: var(--space-md);
+    margin: 0;
+  }
+}

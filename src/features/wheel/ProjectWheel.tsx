@@ -93,8 +93,11 @@ export function ProjectWheel({ paused, openIndex, onFail }: ProjectWheelProps) {
       {/* Inert means it can't be clicked, focused or read aloud */}
       <div className={`${styles.around} ${open ? styles.away : ''}`} inert={open}>
         <div ref={area} className={styles.area}>
-          {/* Empty: CSS decides where the resting card goes, and the wheel draws it there */}
-          <div ref={cardSpace} className={styles.cardSpace} />
+          {/* CSS decides where the resting card goes, and the wheel draws it there.
+              On phones the pills lie over the card, so they live inside its space. */}
+          <div ref={cardSpace} className={styles.cardSpace}>
+            <ProjectPills current={front} onPick={(index) => wheel.current?.goTo(index)} />
+          </div>
           <div
             ref={info}
             className={`${styles.info} ${settled ? styles.settled : ''}`}
@@ -104,8 +107,6 @@ export function ProjectWheel({ paused, openIndex, onFail }: ProjectWheelProps) {
             <ProjectInfo project={readyProjects[shown]} />
           </div>
         </div>
-
-        <ProjectPills current={front} onPick={(index) => wheel.current?.goTo(index)} />
       </div>
 
       {study !== null && (

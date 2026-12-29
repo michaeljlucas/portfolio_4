@@ -140,6 +140,8 @@ export function createWheel(options: WheelOptions) {
   let glassBox: { x: number; y: number; width: number; height: number } | null = null
   /** From the middle of one card to the middle of the next, in px */
   let spacing = 1
+  /** Extra space between cards at rest, for the text */
+  let textRoom = 0
 
   /** Where the strip is, and where it is heading, in cards */
   let position = -wheel.openingSpin
@@ -228,7 +230,6 @@ export function createWheel(options: WheelOptions) {
 
     gl.useProgram(program)
     gl.uniform2f(uniforms.center, x, y)
-    const textRoom = view.width <= wheel.narrowWidth ? wheel.narrowTextRoom : 0
 
     // Everything here grows with the bend, so at rest there is no tilt at all
     const phone = isPhone()
@@ -519,7 +520,7 @@ export function createWheel(options: WheelOptions) {
   function measureGlass() {
     glassBox = null
     // On phones it is a bar across the top, with the cards right behind it
-    if (!glass || view.width <= wheel.spillMinWidth) return
+    if (!glass || view.width <= wheel.topBarWidth) return
     const box = glass.getBoundingClientRect()
     const from = canvas.getBoundingClientRect()
     // A little smaller, so the square corners stay inside the sidebar's round ones
@@ -544,6 +545,9 @@ export function createWheel(options: WheelOptions) {
     restCenter = middleOf(space)
     wheelCenter = middleOf(area.getBoundingClientRect())
     spacing = card.height + wheel.cardGap
+    textRoom = view.width <= wheel.narrowWidth ? wheel.narrowTextRoom : 0
+    // On phones the next card waits just below the window, so the button there isn't on top of it
+    if (view.width <= wheel.topBarWidth) textRoom = from.bottom - space.bottom
     measureGlass()
     // A canvas has its own pixel count. Sharp screens need more pixels than CSS px.
     const sharpness = Math.min(window.devicePixelRatio, wheel.maxSharpness)

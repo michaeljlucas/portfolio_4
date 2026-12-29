@@ -7,6 +7,8 @@
   padding: 0;
   list-style: none;
   transform: translateY(-50%);
+  /* The space around the card lets clicks through to the wheel, but not here */
+  pointer-events: auto;
 }
 
 /* The button is bigger than the pill you see, so it is easy to hit */
@@ -52,4 +54,30 @@
 .pill:focus-visible {
   outline-offset: calc(var(--stroke-focus) * -1);
   border-radius: var(--radius-control);
+}
+
+/* Phones: over the right edge of the card */
+@media (max-width: 640px) {
+  .pills {
+    position: absolute;
+    right: 0;
+  }
+
+  /* Smaller than beside the card. 24px is the least a button should be to hit it reliably. */
+  .pill {
+    height: 24px;
+  }
+
+  .pill::after {
+    width: 4px;
+    height: 10px;
+  }
+
+  .pill[aria-current] {
+    height: 32px;
+  }
+
+  .pill[aria-current]::after {
+    height: 22px;
+  }
 }
