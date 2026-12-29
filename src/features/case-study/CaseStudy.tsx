@@ -4,6 +4,7 @@ import { usePageTitle } from '../../hooks/usePageTitle'
 import { Facts } from './Facts'
 import { NextProject } from './NextProject'
 import { Picture } from './Picture'
+import { SectionGlass } from './SectionGlass'
 import { SectionNav } from './SectionNav'
 import { StudySection } from './StudySection'
 import styles from './CaseStudy.module.css'
@@ -46,8 +47,9 @@ export function CaseStudy({ project }: { project: Project }) {
       <div className={styles.body}>
         <SectionNav sections={project.sections} />
         <div className={styles.story}>
+          <SectionGlass />
           {project.sections.map((section) => (
-            <StudySection key={section.title} section={section} />
+            <StudySection key={section.title} section={section} sections={project.sections} />
           ))}
         </div>
       </div>

@@ -95,25 +95,27 @@
   gap: var(--page-section-gap);
 }
 
-/* No room for the navigation at the side, so it becomes a row of tags. Same as SectionNav. */
+/* No room for the navigation at the side, so each section gets a sticky header */
 @media (max-width: 1023px) {
   .study {
-    /* The row of tags, and some air */
-    --section-top: calc(var(--size-control-md) + var(--space-md) * 2 + var(--space-xl));
+    /* Where that header sticks */
+    --section-top: 0px;
   }
 
   .body {
     grid-template-columns: minmax(0, 1fr);
-    gap: calc(var(--page-section-gap) - var(--space-md));
+  }
+
+  /* The space between sections is inside them. See StudySection. */
+  .story {
+    gap: 0;
   }
 }
 
 @media (max-width: 640px) {
   .study {
-    /* The sidebar is a bar across the top here, with the tags under it */
-    --section-top: calc(
-      var(--sidebar-top) + var(--size-control-md) + var(--space-md) + var(--space-xl)
-    );
+    /* Under the bar across the top */
+    --section-top: calc(var(--sidebar-top) - var(--space-md));
     padding-top: var(--space-md);
   }
 

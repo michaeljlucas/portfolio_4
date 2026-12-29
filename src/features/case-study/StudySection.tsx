@@ -2,17 +2,20 @@ import type { StudySection as Section } from '../../data/projects'
 import { Carousel } from './Carousel'
 import { Facts } from './Facts'
 import { Picture } from './Picture'
+import { SectionHeader } from './SectionHeader'
 import { sectionId } from './sectionId'
 import styles from './StudySection.module.css'
 
 /** One part of the story: a heading, a few sentences, and whatever backs it up */
-export function StudySection({ section }: { section: Section }) {
+export function StudySection({ section, sections }: { section: Section; sections: Section[] }) {
   const id = sectionId(section)
 
   return (
     // tabIndex -1 lets the navigation move the keyboard here, without adding a Tab stop
     <section id={id} className={styles.section} aria-labelledby={`${id}-title`} tabIndex={-1}>
+      <SectionHeader section={section} sections={sections} />
       <div className={styles.heading}>
+        {/* Phones and tablets show it in the header above */}
         {section.tag && <p className={styles.tag}>{section.tag}</p>}
         <h2 id={`${id}-title`} className={styles.title}>
           {section.title}

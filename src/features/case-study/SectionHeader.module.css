@@ -1,0 +1,99 @@
+/* Wide screens have the navigation at the side. Same width as in CaseStudy. */
+.header {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .header {
+    /* Stays at the top until its section ends, and then the next one pushes it away */
+    position: sticky;
+    /* On top of the glass. See SectionGlass. */
+    z-index: 2;
+    top: var(--section-top);
+    display: block;
+  }
+
+  /* So its list lies over the next section's header */
+  .open {
+    z-index: 3;
+  }
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+  height: var(--size-control-md);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-accent);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line-height);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* A long name ends in "..." */
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arrow {
+  color: var(--color-text-primary);
+  transition: transform var(--hover-duration);
+}
+
+.open .arrow {
+  transform: rotate(180deg);
+}
+
+.panel {
+  composes: smoothCorners from '../../styles/surfaces.module.css';
+  --corner: var(--radius-panel);
+  position: absolute;
+  top: calc(100% + var(--space-sm));
+  right: 0;
+  left: 0;
+  /* On a phone held sideways, the list scrolls */
+  max-height: calc(100svh - var(--section-top) - var(--size-control-md) - var(--space-2xl));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-sm);
+  border: var(--stroke-default) solid var(--color-glass-border);
+  background: var(--color-bg-panel);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-control-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  color: var(--color-text-primary);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    background: var(--color-glass-item-hover);
+  }
+}
+
+.button:focus-visible,
+.link:focus-visible {
+  outline-offset: calc(var(--stroke-focus) * -1);
+}

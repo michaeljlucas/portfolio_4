@@ -56,58 +56,9 @@
   background: var(--color-bg-accent);
 }
 
-/* A row of tags that swipes sideways. Same width as in CaseStudy. */
+/* No room beside the story, so each section has a header instead. Same width as in CaseStudy. */
 @media (max-width: 1023px) {
   .nav {
-    top: 0;
-    /* Out to the edges of the window, so the tags slide off it */
-    margin: 0 calc(var(--page-margin) * -1);
-    background: var(--color-bg-page);
-  }
-
-  .list {
-    position: relative;
-    display: flex;
-    gap: var(--space-sm);
-    overflow-x: auto;
-    padding: var(--space-md) var(--page-margin);
-    scrollbar-width: none;
-  }
-
-  .link {
-    min-height: var(--size-control-md);
-    padding: 0 calc(var(--space-lg) - var(--stroke-default));
-    border: var(--stroke-default) solid var(--color-glass-item-border);
-    border-radius: var(--radius-pill);
-    background: var(--color-glass-item);
-    color: var(--color-text-secondary);
-    white-space: nowrap;
-  }
-
-  .link::before {
     display: none;
-  }
-
-  .link[aria-current] {
-    border-color: transparent;
-    background: var(--color-bg-accent);
-    color: var(--color-text-on-accent);
-  }
-
-  .link:focus-visible {
-    outline-offset: calc(var(--stroke-focus) * -1);
-  }
-}
-
-@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-  .list {
-    scroll-behavior: smooth;
-  }
-}
-
-@media (max-width: 640px) {
-  .nav {
-    /* Under the bar across the top */
-    top: calc(var(--sidebar-top) - var(--space-md));
   }
 }
