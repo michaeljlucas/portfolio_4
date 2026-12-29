@@ -38,8 +38,7 @@ Your reminders and empty image slots show with `npm run dev`, and never on the l
 
 ## Résumé and project text
 
-- [ ] **Résumé PDF.** Contact details are in it on purpose for now. Decide before launch whether the phone number stays. Fix the punctuation typos in the summary and the 2023 to 2025 Bitcentral job.
-- [ ] **360 Estates camera count.** The résumé says the rig started with 12 GoPros. The case study in `src/data/projects.ts` says 20, then 8, then 3. Make them agree.
+- [ ] **Résumé PDF.** The 2023 to 2025 Bitcentral job still has punctuation typos.
 
 ## Project images
 
@@ -55,4 +54,4 @@ Your reminders and empty image slots show with `npm run dev`, and never on the l
 
 ## Still to test
 
-- [ ] **Sidebar and glass** in Safari, Firefox and on a real phone. So far they've only been tested in Chrome.
+- [ ] **A real phone.** In Firefox at phone size, page text showed clearly through the top bar. Check the blur there.

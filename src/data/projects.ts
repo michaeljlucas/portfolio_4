@@ -70,7 +70,7 @@ export const projects: Project[] = [
       { label: "Role", text: "Sole UI/UX designer, front-end React" },
       { label: "Company", text: "Bitcentral" },
       { label: "Platform", text: "Desktop web" },
-      { label: "Years", text: "2020 to 2024" },
+      { label: "Years", text: "2019 to 2023" },
     ],
     hero: {
       src: "/images/studies/create3_14.jpg",
@@ -339,7 +339,7 @@ export const projects: Project[] = [
     sections: [
       {
         title: "The DIY Camera Prototypes, 3D modeled and Printed",
-        body: "Before Insta360 and GoPro debuted their own consumer 360 degree video cameras, a 360 video cameras could only be had by DIY fabrication. For each prototype, in SolidWorks, I designed the 3D model which I then printed for mounting the camera array which together would overlap their video coverage sufficiently to create a fully stitched 360 video.The design took various forms from an earlier 20 GoPro camera array, to an 8 camera array, to, finally, a 3 camera setup. In the last design, I disassembled GoPro action cameras and replaced their wide-angle fixed lens with a fish eye lens.",
+        body: "Before Insta360 and GoPro debuted their own consumer 360 degree video cameras, a 360 video cameras could only be had by DIY fabrication. For each prototype, in SolidWorks, I designed the 3D model which I then printed for mounting the camera array which together would overlap their video coverage sufficiently to create a fully stitched 360 video.The design took various forms from an earlier 12 GoPro camera array to, finally, a 3 camera setup. In the last design, I disassembled GoPro action cameras and replaced their wide-angle fixed lens with a fish eye lens.",
         images: [
           {
             src: "/images/studies/threesixtyestates_12.jpg",
