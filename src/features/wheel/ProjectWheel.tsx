@@ -104,7 +104,7 @@ export function ProjectWheel({ paused, openIndex, onFail }: ProjectWheelProps) {
             // Screen readers announce the new project when the wheel settles
             aria-live="polite"
           >
-            <ProjectInfo project={readyProjects[shown]} />
+            <ProjectInfo project={readyProjects[shown]} glow={paused ? 'still' : 'moving'} />
           </div>
         </div>
       </div>

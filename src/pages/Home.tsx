@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useMatch } from 'react-router'
-import { Button } from '../components/Button'
+import { useMatch, useOutletContext } from 'react-router'
+import type { PageContext } from '../App'
 import { ProjectList } from '../components/ProjectList'
 import { readyProjects } from '../data/projects'
 import { CaseStudy } from '../features/case-study/CaseStudy'
@@ -14,11 +14,10 @@ import styles from './Home.module.css'
  * addresses, so the wheel is still there when a case study closes.
  */
 export function Home() {
+  // The pause button is in the sidebar, so App keeps track of it
+  const { paused } = useOutletContext<PageContext>()
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [wheelFailed, setWheelFailed] = useState(false)
-  // null means the visitor hasn't pressed the button, so their device setting decides
-  const [choice, setChoice] = useState<boolean | null>(null)
-  const paused = choice ?? reducedMotion
 
   // The address decides which project is open
   const slug = useMatch('/work/:slug')?.params.slug
@@ -53,12 +52,6 @@ export function Home() {
     <>
       {/* An open case study brings its own main heading */}
       {!open && <h1 className="visually-hidden">Projects</h1>}
-
-      <div className={`${styles.controls} ${open ? styles.away : ''}`} inert={open}>
-        <Button onClick={() => setChoice(!paused)}>
-          {paused ? 'Play videos' : 'Pause videos'}
-        </Button>
-      </div>
 
       {plain ? (
         <ProjectList paused={paused} />

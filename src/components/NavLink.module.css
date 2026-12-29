@@ -58,6 +58,13 @@
   }
 }
 
+/* In the phone menu, a link fills the row */
+@media (max-width: 640px) {
+  .link {
+    width: 100%;
+  }
+}
+
 /* Pulled inwards so it covers the border, as in Figma */
 .link:focus-visible {
   outline-offset: calc(var(--stroke-focus) * -1);

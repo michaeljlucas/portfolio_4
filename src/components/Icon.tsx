@@ -3,8 +3,11 @@ import arrowLeft from '../assets/icons/arrow-left.svg?raw'
 import arrowOut from '../assets/icons/arrow-out.svg?raw'
 import arrowRight from '../assets/icons/arrow-right.svg?raw'
 import chat from '../assets/icons/chat.svg?raw'
+import chevronDown from '../assets/icons/chevron-down.svg?raw'
 import document from '../assets/icons/document.svg?raw'
+import pause from '../assets/icons/pause.svg?raw'
 import people from '../assets/icons/people.svg?raw'
+import play from '../assets/icons/play.svg?raw'
 import styles from './Icon.module.css'
 
 const icons = {
@@ -13,8 +16,11 @@ const icons = {
   'arrow-out': arrowOut,
   'arrow-right': arrowRight,
   chat,
+  'chevron-down': chevronDown,
   document,
+  pause,
   people,
+  play,
 }
 
 /** Only the names in the list above. A typo is a type error. */

@@ -1,0 +1,32 @@
+/* The same row as the links, but with no fill, because it is a setting */
+.button {
+  composes: link from './NavLink.module.css';
+  background: none;
+  color: var(--color-text-on-glass);
+  text-align: left;
+  cursor: pointer;
+}
+
+.compact {
+  width: var(--size-control-md);
+}
+
+.label {
+  flex: 1;
+}
+
+/* Phones: only as wide as it needs to be */
+@media (max-width: 640px) {
+  .button {
+    gap: var(--space-md);
+    width: auto;
+  }
+
+  /* An invisible copy of the longer label. It holds the width when the word changes. */
+  .label::after {
+    display: block;
+    height: 0;
+    visibility: hidden;
+    content: 'Pause motion';
+  }
+}

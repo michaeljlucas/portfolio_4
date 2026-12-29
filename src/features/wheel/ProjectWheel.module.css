@@ -131,7 +131,7 @@
 /* Phones: the card sits near the top, the text under it, and the button at the very bottom */
 @media (max-width: 640px) {
   .area {
-    /* One column as wide as the top bar. The bottom padding keeps clear of the buttons. */
+    /* One column as wide as the top bar. The bottom padding keeps clear of the button. */
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -158,10 +158,13 @@
     transform: none;
   }
 
-  /* Level with the pause button, which is on the right */
+  /* As wide as the top bar */
   .info button {
     position: fixed;
+    right: var(--space-md);
     bottom: var(--space-md);
+    left: var(--space-md);
+    justify-content: center;
     margin: 0;
   }
 }
