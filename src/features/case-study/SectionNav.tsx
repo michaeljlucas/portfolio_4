@@ -4,7 +4,7 @@ import { sectionId, sectionLabel } from './sectionId'
 import { useCurrentSection } from './useCurrentSection'
 import styles from './SectionNav.module.css'
 
-/** The sections of a case study. Beside the story, on wide screens. See SectionHeader for others. */
+/** The sections of a case study. Beside the story, on wide screens. See SectionBar for others. */
 export function SectionNav({ sections }: { sections: StudySection[] }) {
   const current = useCurrentSection(sections.map(sectionId))
 

@@ -14,7 +14,9 @@ export function useCurrentSection(ids: string[]) {
     const page = sections[0]?.closest('article')
 
     function update() {
-      const line = window.innerHeight * READING_LINE
+      // A jump stops a section this far down, which is lower than that in a short window
+      const stop = sections[0] ? parseFloat(getComputedStyle(sections.at(-1)!).scrollMarginTop) : 0
+      const line = Math.max(window.innerHeight * READING_LINE, stop + 1)
       const passed = sections.filter((section) => section.getBoundingClientRect().top <= line)
       // The last section can be too short to ever reach the line, so the end counts too
       const atEnd = page && page.getBoundingClientRect().bottom <= window.innerHeight

@@ -1,5 +1,8 @@
 import type { StudySection } from '../../data/projects'
 
+/** The top of the page, before the first section */
+export const INTRO_ID = 'intro'
+
 /** The word for a section in the navigation */
 export function sectionLabel(section: StudySection) {
   return section.tag ?? section.title

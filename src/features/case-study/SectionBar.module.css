@@ -1,0 +1,193 @@
+/* Wide screens have the navigation at the side. Same width as in CaseStudy. */
+.bar,
+.glass,
+.dim {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  /* The same glass, shape and place as the main navigation. On tablets it is beside that. */
+  .bar {
+    composes: panel from '../../styles/surfaces.module.css';
+    position: fixed;
+    z-index: 3;
+    top: var(--bar-top);
+    right: var(--space-md);
+    left: var(--sidebar-left);
+    display: block;
+    padding: var(--space-xs);
+    box-shadow: 0 12px 40px var(--color-shadow-float);
+  }
+
+  /* One sheet of glass behind this bar and the navigation, which fades out below them */
+  .glass {
+    --fade: var(--space-2xl);
+    position: fixed;
+    z-index: 1;
+    inset: 0 0 auto;
+    display: block;
+    height: calc(var(--bar-top) + var(--bar-height) + var(--fade));
+    background: var(--color-glass-surface);
+    /* Dimmed, so text stays readable over a white picture */
+    backdrop-filter: blur(26px) saturate(1.7) brightness(var(--section-glass-brightness));
+    /* A mask shows the glass where it is black and hides it where it is transparent.
+       For a solid bottom edge, delete this line and set --fade to 0px. */
+    mask-image: linear-gradient(to top, transparent, black var(--fade));
+    pointer-events: none;
+  }
+
+  /* Hidden also keeps the keyboard out */
+  .bar,
+  .glass {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--hover-duration),
+      visibility 0s var(--hover-duration);
+  }
+
+  .shown {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--hover-duration);
+  }
+
+  /* Dims the page behind the open list. Pressing it closes the list. */
+  .dim {
+    position: fixed;
+    z-index: 2;
+    inset: 0;
+    display: block;
+    background: color-mix(in srgb, var(--color-bg-page) 55%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    /* Swiping here shouldn't scroll the page behind it */
+    touch-action: none;
+    transition: opacity var(--menu-speed) var(--menu-ease);
+  }
+
+  .dimmed {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.button {
+  composes: pill from '../../styles/surfaces.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+  height: var(--size-control-md);
+  padding: 0 var(--space-xs) 0 var(--space-md);
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line-height);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* A long name ends in "..." */
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A small, soft badge, as wide as the menu button above it and in the same gray */
+.arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-control-md);
+  height: 25px;
+  border-radius: var(--radius-card);
+  background: var(--color-glass-item);
+  color: var(--color-icon-primary);
+}
+
+.arrow > * {
+  transition: transform var(--menu-speed) var(--menu-ease);
+}
+
+.open .arrow > * {
+  transform: rotate(180deg);
+}
+
+/* The rest moves like the phone menu. See Sidebar.module.css for how each part works. */
+.drop {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows calc(var(--menu-speed) * 0.75) var(--menu-ease),
+    visibility 0s calc(var(--menu-speed) * 0.75);
+}
+
+.open .drop {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows var(--menu-speed) var(--menu-ease);
+}
+
+/* Lets the row shrink past its content, and cuts off what doesn't fit yet */
+.clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.list {
+  margin: 0;
+  padding: var(--space-xs) 0 0;
+  /* On a phone held sideways, the list scrolls */
+  max-height: calc(100svh - var(--bar-top) - var(--bar-height) - var(--space-md));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.item {
+  opacity: 0;
+  transform: translateY(calc(var(--menu-travel) * -1));
+  transition:
+    opacity 120ms,
+    transform 0s 300ms;
+}
+
+.open .item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--menu-speed) ease-out,
+    transform var(--menu-speed) var(--menu-ease);
+  transition-delay: calc(70ms + var(--menu-step) * var(--place));
+}
+
+.link {
+  composes: pill from '../../styles/surfaces.module.css';
+  display: flex;
+  align-items: center;
+  min-height: var(--size-control-md);
+  padding: var(--space-sm) var(--space-md);
+  /* The same text as the section's name above it */
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line-height);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    background: var(--color-glass-item-hover);
+  }
+}
+
+.button:focus-visible,
+.link:focus-visible {
+  outline-offset: calc(var(--stroke-focus) * -1);
+}

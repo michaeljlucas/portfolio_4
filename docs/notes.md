@@ -25,7 +25,7 @@ Your reminders and empty image slots show with `npm run dev`, and never on the l
 - [ ] **Create 3, Library.** Four images for the carousel, with captions. Until then the live page shows only the text.
 - [ ] **Create 3, System.** Designed in Figma but not built. It needs the real colors, icons and a component.
 - [ ] **The other four projects.** They need facts, a three-part summary and an edit of the text. Their section names are done.
-- [ ] **Section headers in Figma.** On phones and tablets, sticky headers with a dropdown replaced the row of tags. Figma still shows the tags.
+- [ ] **Section bar in Figma.** On the site it is taller than Figma's "Section top bar" (54px, not 35), uses the navigation's glass, starts with "Intro", and the list opens inside the bar instead of below it.
 - [ ] **Subtitle size in Figma.** The site uses the h3 token (28 on 36). Figma's h3 style is typed in as 24 on 28.
 
 ## Wheel on phones
@@ -34,7 +34,7 @@ Your reminders and empty image slots show with `npm run dev`, and never on the l
 
 ## Icons
 
-- [ ] **Dropdown arrow.** `chevron-down.svg` is a stand-in made to match the Figma arrows. Draw your own, or keep it.
+- [x] **Dropdown arrow.** `chevron-down.svg` is the one from "Section top bar" in Figma.
 - [ ] **Redraw all five.** The arrow is bolder than the others. Replace the files in `src/assets/icons/`, keeping the names, the sizes (20px, arrow 16px) and `currentColor` instead of fixed colors.
 - [ ] **Browser tab icon.** There isn't one. The old one was Vite's logo.
 

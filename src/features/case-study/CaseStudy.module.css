@@ -17,6 +17,13 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3xl);
+  /* Jumping here goes all the way to the top of the page */
+  scroll-margin-top: var(--section-top);
+}
+
+/* It gets the focus after a jump, but it isn't something to press */
+.intro:focus-visible {
+  outline: none;
 }
 
 .heading {
@@ -71,27 +78,26 @@
   gap: var(--page-section-gap);
 }
 
-/* No room for the navigation at the side, so each section gets a sticky header */
+/* No room for the navigation at the side, so there is a bar at the top. See SectionBar. */
 @media (max-width: 1023px) {
   .study {
-    /* Where that header sticks */
-    --section-top: 0px;
+    --bar-top: var(--space-md);
+    --bar-height: calc(
+      var(--size-control-md) + var(--space-xs) * 2 + var(--stroke-default) * 2
+    );
+    /* Sections stop just below it */
+    --section-top: calc(var(--bar-top) + var(--bar-height) + var(--space-xl));
   }
 
   .body {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  /* The space between sections is inside them. See StudySection. */
-  .story {
-    gap: 0;
-  }
 }
 
 @media (max-width: 640px) {
   .study {
-    /* Under the bar across the top */
-    --section-top: calc(var(--sidebar-top) - var(--space-md));
+    /* Just under the main navigation, which is across the top */
+    --bar-top: calc(var(--sidebar-top) - var(--space-md) + var(--space-sm));
     padding-top: var(--space-md);
   }
 

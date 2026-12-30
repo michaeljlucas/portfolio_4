@@ -1,10 +1,12 @@
+import { useRef } from 'react'
 import { ButtonLink } from '../../components/ButtonLink'
 import { readyProjects, type Project } from '../../data/projects'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { Facts } from './Facts'
 import { NextProject } from './NextProject'
 import { Picture } from './Picture'
-import { SectionGlass } from './SectionGlass'
+import { SectionBar } from './SectionBar'
+import { INTRO_ID } from './sectionId'
 import { SectionNav } from './SectionNav'
 import { StudySection } from './StudySection'
 import { Tile } from './Tile'
@@ -13,6 +15,8 @@ import styles from './CaseStudy.module.css'
 /** One case study. Everything on it comes from data/projects.ts. */
 export function CaseStudy({ project }: { project: Project }) {
   usePageTitle(project.title)
+  const title = useRef<HTMLHeadingElement>(null)
+  const story = useRef<HTMLDivElement>(null)
 
   // After the last project comes the first one again
   const next = readyProjects[(readyProjects.indexOf(project) + 1) % readyProjects.length]
@@ -21,11 +25,16 @@ export function CaseStudy({ project }: { project: Project }) {
   return (
     // data-project picks the pastel. See the end of tokens.css.
     <article className={styles.study} data-project={project.slug}>
-      <header className={styles.intro}>
+      <SectionBar sections={project.sections} title={title} story={story} />
+
+      {/* tabIndex -1 lets the bar move the keyboard here, without adding a Tab stop */}
+      <header id={INTRO_ID} className={styles.intro} tabIndex={-1}>
         <ButtonLink to="/">Back to projects</ButtonLink>
 
         <div className={styles.heading}>
-          <h1 className={styles.title}>{project.title}</h1>
+          <h1 ref={title} className={styles.title}>
+            {project.title}
+          </h1>
           <p className={styles.description}>{project.description}</p>
         </div>
 
@@ -55,10 +64,9 @@ export function CaseStudy({ project }: { project: Project }) {
 
       <div className={styles.body}>
         <SectionNav sections={project.sections} />
-        <div className={styles.story}>
-          <SectionGlass />
+        <div ref={story} className={styles.story}>
           {project.sections.map((section) => (
-            <StudySection key={section.title} section={section} sections={project.sections} />
+            <StudySection key={section.title} section={section} />
           ))}
         </div>
       </div>

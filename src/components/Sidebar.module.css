@@ -95,17 +95,6 @@
 
 /* Phones: a bar across the top. The menu button makes it grow downward. */
 @media (max-width: 640px) {
-  .sidebar,
-  .dim {
-    /* The menu's timing, tuned by eye in the prototype */
-    --menu-speed: 550ms;
-    /* How long each link waits after the one above it */
-    --menu-step: 55ms;
-    /* How far the links slide down */
-    --menu-travel: 16px;
-    --menu-ease: cubic-bezier(0.22, 0.9, 0.24, 1);
-  }
-
   .sidebar {
     right: var(--space-md);
     bottom: auto;

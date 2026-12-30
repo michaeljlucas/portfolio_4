@@ -76,20 +76,9 @@
   color: var(--color-text-accent);
 }
 
-/* The header is on, and the space between sections moves inside them. That way one header
-   stays until the next one arrives. Same width as in CaseStudy. */
 @media (max-width: 1023px) {
   .section {
     gap: var(--space-2xl);
-    padding-bottom: var(--page-section-gap);
-  }
-
-  .section:last-child {
-    padding-bottom: 0;
-  }
-
-  .tag {
-    display: none;
   }
 }
 

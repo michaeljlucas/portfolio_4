@@ -24,6 +24,13 @@
   --section-glass-brightness: 0.4;
   /* The sidebar opening: starts fast, then eases to a stop */
   --slide: 460ms cubic-bezier(0.22, 0.9, 0.24, 1);
+  /* Menus that drop down: the phone menu, and the sections of a case study. Tuned by eye. */
+  --menu-speed: 550ms;
+  --menu-ease: cubic-bezier(0.22, 0.9, 0.24, 1);
+  /* How long each link waits after the one above it */
+  --menu-step: 55ms;
+  /* How far the links slide down */
+  --menu-travel: 16px;
 }
 
 /* White glass is bright enough by itself */
