@@ -41,9 +41,9 @@ src/
 
 ## Step 1. Clear the starter and add the tokens
 
-Remove Vite's demo page, styles and images. Import `tokens.css` first in `main.tsx`, then a small `global.css` for the page background, base text style, box sizing and focus outline. Load Inter. Set the page title and description in `index.html`.
+Remove Vite's demo page, styles and images. Import `tokens.css` first in `main.tsx`, then a small `global.css` for the page background, base text style, box sizing and focus outline. Load Poppins. Set the page title and description in `index.html`.
 
-**Done when:** an empty black page shows one line of text in Inter, using only tokens, and `build` and `lint` pass.
+**Done when:** an empty black page shows one line of text in Poppins, using only tokens, and `build` and `lint` pass.
 
 **Be able to explain:** why components use `--color-bg-page` and never `--neutral-1000`.
 

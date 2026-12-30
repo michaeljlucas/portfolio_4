@@ -1,14 +1,22 @@
 /* Base styles for the whole site. Every value comes from tokens.css. */
 
 /*
-  Inter, from our own site instead of Google's. One file holds every weight from 400 to 500.
+  Poppins, from our own site instead of Google's. It has a separate file for each weight:
+  400 for text and headings, 500 for labels.
   "swap" shows the text in a system font until it arrives. Western European letters only.
 */
 @font-face {
-  font-family: 'Inter';
-  font-weight: 400 500;
+  font-family: 'Poppins';
+  font-weight: 400;
   font-display: swap;
-  src: url('../assets/fonts/inter-latin.woff2') format('woff2');
+  src: url('../assets/fonts/poppins-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-latin-500.woff2') format('woff2');
 }
 
 :root {

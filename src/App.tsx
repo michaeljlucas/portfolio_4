@@ -7,7 +7,7 @@ import styles from './App.module.css'
 
 /** What App hands to the page inside it */
 export type PageContext = {
-  /** Videos and the glowing button hold still */
+  /** Videos hold still */
   paused: boolean
   theme: Theme
 }

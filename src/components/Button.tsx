@@ -3,10 +3,10 @@ import styles from './Button.module.css'
 
 /** Takes everything a normal <button> takes: onClick, disabled, aria-label... */
 type ButtonProps = Omit<ComponentProps<'button'>, 'className'> & {
-  /** A purple light that circles the edge. Use it on one button per screen, the main one. */
-  glow?: 'moving' | 'still'
+  /** The violet blue one. Use it on one button per screen. */
+  main?: boolean
 }
 
-export function Button({ type = 'button', glow, ...props }: ButtonProps) {
-  return <button type={type} className={glow ? styles.glow : styles.button} data-glow={glow} {...props} />
+export function Button({ type = 'button', main, ...props }: ButtonProps) {
+  return <button type={type} className={main ? styles.main : styles.button} {...props} />
 }

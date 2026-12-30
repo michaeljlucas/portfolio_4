@@ -5,8 +5,10 @@
   align-items: center;
   gap: var(--space-2xl);
   padding: var(--space-2xl);
-  background: var(--project-tint);
-  color: var(--project-on-tint);
+  /* The main button's colors. The light corner is at the top right, behind the picture,
+     so the white words lie on the deeper part. */
+  background: linear-gradient(200deg, var(--color-bg-accent-start), var(--color-bg-accent-end));
+  color: var(--color-text-on-accent);
   text-decoration: none;
 }
 
@@ -25,7 +27,6 @@
 }
 
 .label {
-  color: var(--project-on-tint-muted);
   font-size: var(--type-label-size);
   font-weight: var(--type-label-weight);
   line-height: var(--type-label-line-height);
@@ -40,7 +41,6 @@
 }
 
 .description {
-  color: var(--project-on-tint-muted);
   font-size: var(--type-body-lg-size);
   line-height: var(--type-body-lg-line-height);
 }
@@ -49,23 +49,26 @@
   composes: base from '../../components/Button.module.css';
   composes: pill from '../../styles/surfaces.module.css';
   margin-top: var(--space-sm);
-  background: var(--project-on-tint);
+  /* White on the blue, instead of blue on blue */
+  background: var(--color-text-on-accent);
 }
 
 /* The shared button file sets a color too, and may load after this one. Naming the card
    as well makes this rule stronger, so it wins either way. */
 .card .button {
-  color: var(--project-tint);
+  color: var(--color-bg-accent-end);
 }
 
 /* Anywhere on the card lights up the button, because the whole card is the link */
 @media (hover: hover) {
   .card:hover .button {
-    background: color-mix(in srgb, var(--project-on-tint) 82%, var(--project-tint));
+    background: color-mix(in srgb, var(--color-text-on-accent) 88%, var(--color-bg-accent-start));
   }
 }
 
+/* White, because the ring lies on the blue */
 .card:focus-visible {
+  outline-color: var(--color-text-on-accent);
   outline-offset: calc(var(--stroke-focus) * -1);
 }
 

@@ -28,6 +28,9 @@
   --purple-700: #4a3fbf;
   --purple-950: #1b183f;
 
+  --indigo-400: #707ee7;
+  --indigo-700: #4054b8;
+
   --pastel-mint: #cfe8da;
   --pastel-sky: #cbe6f1;
   --pastel-apricot: #f8e1bf;
@@ -73,7 +76,7 @@
   --size-36: 36px;
   --size-44: 44px;
 
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-sans: "Poppins", system-ui, sans-serif;
   --font-serif: "EB Garamond", Georgia, serif;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -137,6 +140,8 @@
   --color-bg-inverse: var(--neutral-0);
   --color-bg-accent: var(--purple-500);
   --color-bg-main-button: var(--purple-950);
+  --color-bg-accent-start: var(--indigo-400);
+  --color-bg-accent-end: var(--indigo-700);
   --color-bg-glass: var(--alpha-gray-12);
   --color-bg-scrim: var(--alpha-scrim-67);
 
@@ -191,6 +196,8 @@
   --color-bg-inverse: var(--neutral-900);
   --color-bg-accent: var(--purple-500);
   --color-bg-main-button: var(--purple-500);
+  --color-bg-accent-start: var(--indigo-400);
+  --color-bg-accent-end: var(--indigo-700);
   --color-bg-glass: var(--alpha-gray-12);
   --color-bg-scrim: var(--alpha-scrim-67);
 

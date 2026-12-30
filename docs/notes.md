@@ -13,7 +13,7 @@ The bigger list of what's needed before launch is at the end of `build-brief.md`
 
 ## Wheel
 
-- [x] **Pausing the videos.** "Pause motion" is at the bottom of the sidebar, and in the menu on phones. It stops the videos and the glowing button.
+- [x] **Pausing the videos.** "Pause motion" is at the bottom of the sidebar, and in the menu on phones. It stops the videos.
 - [ ] **How the motion feels.** Right enough for now. Tune it again once the project name, description and button are on screen. The settings are in `src/config/wheel.ts`; start with `scrollForFullWheel`, `flattenSpeed` and `settleDelay`.
 
 ## Case studies
@@ -48,7 +48,7 @@ Your reminders and empty image slots show with `npm run dev`, and never on the l
 
 ## Fonts
 
-- [ ] **EB Garamond.** The `--type-title-*` tokens use it, but only Inter is loaded, so those titles would show in Georgia.
+- [ ] **EB Garamond.** The `--type-title-*` tokens use it, but only Poppins is loaded, so those titles would show in Georgia.
 
 ## Speed
 

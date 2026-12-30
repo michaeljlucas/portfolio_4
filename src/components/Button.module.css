@@ -35,92 +35,33 @@
   outline-offset: calc(var(--stroke-focus) * -1);
 }
 
-/*
-  The glow: a purple light that circles the edge. It is two layers behind the label.
-    ::before  the light, blurred, so it spills out around the button
-    ::after   the same light, sharp, with a solid middle on top. Only a thin edge shows.
-*/
-
-/* Tells the browser --turn is an angle. Without this it can't move smoothly from 0 to 360. */
-@property --turn {
-  syntax: '<angle>';
-  inherits: true;
-  initial-value: 0deg;
-}
-
-.glow {
+/* The main button: a violet blue that gets deeper toward the bottom. One per screen. */
+.main {
   composes: base;
   composes: pill from '../styles/surfaces.module.css';
-  --edge: var(--stroke-focus);
-  /* The same in light and dark. Between purple and white there is a softer purple. */
-  --soft: color-mix(in srgb, var(--color-bg-accent) 72%, var(--color-text-on-accent));
-  --light: conic-gradient(
-    from var(--turn),
-    var(--color-bg-accent),
-    var(--soft) 20%,
-    var(--color-text-on-accent) 25%,
-    var(--soft) 30%,
-    var(--color-bg-accent) 50%,
-    var(--soft) 75%,
-    var(--color-bg-accent)
-  );
-  position: relative;
-  /* Keeps both layers behind the label, but in front of the page */
-  isolation: isolate;
-  /* The layers do the drawing, so the button itself is see-through */
-  border: var(--stroke-default) solid transparent;
-  background: none;
+  border: 0;
+  /* No border, so the padding makes up for it */
+  padding: 0 var(--space-lg);
+  background: linear-gradient(var(--color-bg-accent-start), var(--color-bg-accent-end));
+  /* A soft shadow in its own color, so it lifts off the page */
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-bg-accent-end) 30%, transparent);
+  /* Gradients can't fade from one to another, but a filter can */
+  transition: filter var(--hover-duration);
+}
+
+/* Naming the element too makes this stronger than the color in .base */
+button.main {
   color: var(--color-text-on-accent);
-  animation: turn 6s linear infinite;
-}
-
-.glow::before,
-.glow::after {
-  position: absolute;
-  z-index: -1;
-  /* Reaches over the button's own border */
-  inset: calc(var(--stroke-default) * -1);
-  border-radius: inherit;
-  content: '';
-}
-
-.glow::before {
-  background: var(--light);
-  filter: blur(14px);
-  opacity: 0.55;
-  transition: opacity var(--hover-duration);
-}
-
-.glow::after {
-  --middle: var(--color-bg-main-button);
-  border: var(--edge) solid transparent;
-  /* The first background stops at the border. The second runs under it, and is the edge. */
-  background:
-    linear-gradient(var(--middle), var(--middle)) padding-box,
-    var(--light) border-box;
-}
-
-/* Rests when motion is paused, and while a case study covers it.
-   "inert" is how React marks the hidden page. */
-.glow[data-glow='still'],
-[inert] .glow {
-  animation-play-state: paused;
 }
 
 @media (hover: hover) {
-  .glow:hover::before {
-    opacity: 0.9;
+  .main:hover {
+    filter: brightness(1.1);
   }
 }
 
-/* The light is purple, so a purple ring would get lost. This one contrasts with the page. */
-.glow:focus-visible {
+/* A purple ring would get lost next to it. This one contrasts with the page. */
+.main:focus-visible {
   outline-color: var(--color-text-primary);
   outline-offset: var(--space-xs);
-}
-
-@keyframes turn {
-  to {
-    --turn: 360deg;
-  }
 }
