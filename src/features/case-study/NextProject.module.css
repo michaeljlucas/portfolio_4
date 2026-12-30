@@ -27,7 +27,9 @@
 }
 
 .label {
-  composes: eyebrow from '../../styles/text.module.css';
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line-height);
 }
 
 .title {
@@ -74,7 +76,7 @@
 
 .picture {
   composes: smoothCorners from '../../styles/surfaces.module.css';
-  --corner: var(--radius-media);
+  --corner: var(--radius-panel);
   flex: none;
   width: min(360px, 42%);
   /* The shape of the videos, so nothing is cropped */
@@ -94,7 +96,7 @@
   }
 
   .picture {
-    --corner: var(--radius-inset);
+    --corner: var(--radius-card);
     width: 100%;
   }
 }
