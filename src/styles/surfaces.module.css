@@ -19,12 +19,12 @@
   }
 }
 
-/* Glass for large areas: the sidebar */
+/* Glass for large areas: the sidebar, and the section bar in a case study */
 .panel {
   composes: smoothCorners;
   --corner: var(--radius-panel);
-  /* Only just visible, so it has an edge over black */
-  border: var(--stroke-default) solid var(--color-glass-item);
+  /* A soft edge, so it stands out from the page */
+  border: var(--stroke-default) solid var(--color-glass-border);
   background: var(--color-glass-surface);
   backdrop-filter: blur(26px) saturate(1.7);
 }

@@ -15,7 +15,8 @@
     right: var(--space-md);
     left: var(--sidebar-left);
     display: block;
-    padding: var(--space-xs);
+    /* None above and below: the button fills the height */
+    padding: 0 var(--space-xs);
     box-shadow: 0 12px 40px var(--color-shadow-float);
   }
 
@@ -79,7 +80,8 @@
   justify-content: space-between;
   gap: var(--space-md);
   width: 100%;
-  height: var(--size-control-md);
+  /* What is left inside the bar's border */
+  height: calc(var(--bar-height) - var(--stroke-default) * 2);
   padding: 0 var(--space-xs) 0 var(--space-md);
   border: 0;
   background: none;
@@ -110,12 +112,15 @@
   color: var(--color-icon-primary);
 }
 
-.arrow > * {
+/* Flips upside down around its middle line. The ends of the arrow are drawn on that line,
+   so they stay still and only the point between them moves. */
+.arrow path {
+  transform-origin: center;
   transition: transform var(--menu-speed) var(--menu-ease);
 }
 
-.open .arrow > * {
-  transform: rotate(180deg);
+.open .arrow path {
+  transform: scaleY(-1);
 }
 
 /* The rest moves like the phone menu. See Sidebar.module.css for how each part works. */
@@ -142,7 +147,7 @@
 
 .list {
   margin: 0;
-  padding: var(--space-xs) 0 0;
+  padding: 0 0 var(--space-xs);
   /* On a phone held sideways, the list scrolls */
   max-height: calc(100svh - var(--bar-top) - var(--bar-height) - var(--space-md));
   overflow-y: auto;

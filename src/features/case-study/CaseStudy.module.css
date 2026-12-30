@@ -82,9 +82,8 @@
 @media (max-width: 1023px) {
   .study {
     --bar-top: var(--space-md);
-    --bar-height: calc(
-      var(--size-control-md) + var(--space-xs) * 2 + var(--stroke-default) * 2
-    );
+    /* A little slimmer than the other controls, by eye */
+    --bar-height: calc(var(--size-control-md) - 2px);
     /* Sections stop just below it */
     --section-top: calc(var(--bar-top) + var(--bar-height) + var(--space-xl));
   }
@@ -96,8 +95,9 @@
 
 @media (max-width: 640px) {
   .study {
-    /* Just under the main navigation, which is across the top */
-    --bar-top: calc(var(--sidebar-top) - var(--space-md) + var(--space-sm));
+    /* Just under the main navigation, which is across the top. The 2px is by eye: the gap
+       is 6px, and there is no token between 4 and 8. */
+    --bar-top: calc(var(--sidebar-top) - var(--space-md) + var(--space-sm) - 2px);
     padding-top: var(--space-md);
   }
 
