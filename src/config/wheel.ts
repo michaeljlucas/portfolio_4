@@ -108,17 +108,19 @@ export const wheel = {
   /** 0 bends evenly with energy. Higher keeps slow scrolling flatter. */
   gentleStart: 0.7,
   /** Opening a project, in seconds */
-  openDuration: 0.7,
+  openDuration: 0.8,
   closeDuration: 0.85,
-  /** Going straight to the next project: how long the old page takes to leave, in seconds */
-  nextDuration: 0.5,
-  /** How far the opened card flies toward the viewer, and its neighbors away, in px */
-  flyDistance: 880,
-  neighborRetreat: 420,
-  /** When each part fades, as [start, end] shares of the opening. Closing runs them backwards. */
-  neighborFade: [0, 0.42],
-  cardFade: [0.32, 0.8],
-  studyFade: [0.66, 1],
+  /** How far the cards move away from the viewer before the case study appears, in px.
+      The viewer is 1500 away, so 160 makes them about a tenth smaller. */
+  openRetreat: 160,
+  /** How far out of focus they get on the way, in px. 0 keeps them sharp. */
+  openBlur: 28,
+  /** When each part happens, as [start, end] shares of the opening. Closing runs them
+      backwards. The case study starts when the cards are gone, so the two never mix. */
+  /** Moving back and blurring */
+  cardRetreat: [0, 0.5],
+  cardFade: [0.12, 0.5],
+  studyFade: [0.5, 1],
   /** How closely a case study follows the mouse wheel. Lower glides for longer. */
   studyScrollSpeed: 7,
   /** How much the light dims behind an open case study, and how much it grows, 0 to 1 */

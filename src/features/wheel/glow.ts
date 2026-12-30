@@ -27,7 +27,7 @@ export type GlowScene = {
   /** 1 at rest, 0 as a wheel */
   flatness: number
   /** 0 is the wheel, 1 is an open case study */
-  flight: number
+  arrival: number
   lightPage: boolean
 }
 
@@ -131,7 +131,7 @@ export function createGlow(gl: WebGL2RenderingContext) {
   }
 
   /** Passes 2 and 3. Paints the light onto the screen, so call it before drawing the cards. */
-  function draw({ view, card, center, flatness, flight, lightPage }: GlowScene) {
+  function draw({ view, card, center, flatness, arrival, lightPage }: GlowScene) {
     gl.disable(gl.DEPTH_TEST)
 
     soft.resize(
@@ -142,12 +142,12 @@ export function createGlow(gl: WebGL2RenderingContext) {
     gl.useProgram(spread)
     gl.bindTexture(gl.TEXTURE_2D, tiny.texture)
     // As a wheel, the front card looks a bit smaller, so its light does too
-    const size = (0.8 + 0.2 * flatness) * (1 + wheel.openGlowGrow * flight)
+    const size = (0.8 + 0.2 * flatness) * (1 + wheel.openGlowGrow * arrival)
     gl.uniform1f(spreadUniforms.pixelSize, wheel.glowShrink)
     gl.uniform2f(spreadUniforms.center, view.width / 2 + center.x, view.height / 2 + center.y)
     gl.uniform2f(spreadUniforms.halfCard, (card.width / 2) * size, (card.height / 2) * size)
     gl.uniform1f(spreadUniforms.reach, Math.max(view.width, view.height) * wheel.glowReach)
-    gl.uniform1f(spreadUniforms.strength, wheel.glow * (1 - wheel.openGlowDim * flight))
+    gl.uniform1f(spreadUniforms.strength, wheel.glow * (1 - wheel.openGlowDim * arrival))
     fill()
 
     const { width, height } = gl.canvas

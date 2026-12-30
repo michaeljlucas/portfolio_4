@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { wheel } from '../../config/wheel'
-import { addScroll, brightness, cardsForSwipe, curvature, during, energyForJump, fadeEnergy, flyEase, follow, snapTarget, stepBend, stepOpenness, targetBend, wrap } from './motion'
+import { addScroll, brightness, cardsForSwipe, curvature, during, energyForJump, fadeEnergy, follow, snapTarget, stepBend, stepOpenness, targetBend, wrap } from './motion'
 
 const FRAME = 1 / 60
 const fullWheel = wheel.scrollForFullWheel
@@ -282,16 +282,12 @@ describe('opening a project', () => {
     expect(stepOpenness(0, 1, 5, wheel.openDuration)).toBeLessThan(0.1)
   })
 
-  test('the flight starts at 0, ends at 1 and is halfway in the middle', () => {
-    expect([flyEase(0), flyEase(0.5), flyEase(1)]).toEqual([0, 0.5, 1])
-  })
-
   test('a part does nothing before it starts and stays finished after it ends', () => {
     expect(during(0.2, [0.32, 0.8])).toBe(0)
     expect(during(0.9, [0.32, 0.8])).toBe(1)
   })
 
-  test('the card is gone before the case study is fully there', () => {
-    expect(during(wheel.cardFade[1], wheel.studyFade)).toBeLessThan(1)
+  test('the card is gone before the case study starts to appear', () => {
+    expect(during(wheel.cardFade[1], wheel.studyFade)).toBe(0)
   })
 })

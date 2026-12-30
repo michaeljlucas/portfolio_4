@@ -149,7 +149,7 @@ At rest, the cards also cast a little color under the closed sidebar, so the gla
 
 **Design the layout in Figma first.** The one in the prototype was only a stand-in.
 
-Then the opening move, which takes `openDuration`: the title and neighbors fade, the card flies toward the viewer and fades, and the case study appears as it goes. Closing plays it backwards. The address changes to `/work/...`, and the browser's Back button closes it.
+Then the opening move, which takes `openDuration`: the cards move back a little, blur and fade out, and then the case study fades in. Going to the next project only fades, without the cards. Closing plays it backwards. The address changes to `/work/...`, and the browser's Back button closes it.
 
 Move keyboard focus to the case study when it opens and back to the button when it closes. If someone lands directly on `/work/create-3`, show the page with no animation.
 

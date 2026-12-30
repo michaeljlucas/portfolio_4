@@ -24,12 +24,6 @@ export function ease(share: number) {
   return x * x * (3 - 2 * x)
 }
 
-/** Slow, then fast, then slow. Stronger than ease, for the card's flight. */
-export function flyEase(share: number) {
-  const x = clamp(share, 0, 1)
-  return x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2
-}
-
 /** How far along one part of a movement is: 0 before it starts, 1 after it ends */
 export function during(share: number, [start, end]: readonly [number, number]) {
   return ease((share - start) / (end - start))

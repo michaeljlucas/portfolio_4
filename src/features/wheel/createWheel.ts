@@ -15,7 +15,6 @@ import {
   ease,
   energyForJump,
   fadeEnergy,
-  flyEase,
   follow,
   snapTarget,
   stepBend,
@@ -99,6 +98,7 @@ export function createWheel(options: WheelOptions) {
     paper: uniform('paper'),
     spill: uniform('spill'),
     opacity: uniform('opacity'),
+    blur: uniform('blur'),
   }
   gl.uniform1f(uniform('viewerDistance'), wheel.viewerDistance)
 
@@ -176,7 +176,7 @@ export function createWheel(options: WheelOptions) {
   /** When a card last moved or got a new picture. The glow needs a moment to catch up. */
   let lastChange = 0
 
-  /** 0 is the wheel, 1 is a case study. Everything in the fly-through follows this number. */
+  /** 0 is the wheel, 1 is a case study. The whole opening follows this number. */
   let openness = 0
   /** The project the address asks for, or null for the wheel */
   let wanted: number | null = null
@@ -219,9 +219,10 @@ export function createWheel(options: WheelOptions) {
     return view.width < wheel.phoneWidth
   }
 
-  /** Only the videos near the front play, and none while paused or in a hidden tab */
+  /** Only the videos near the front play. None do while paused, in a hidden tab, or from the
+      moment a project is clicked until it closes again. */
   function playNearbyVideos() {
-    const canPlay = !paused && !document.hidden && openness < 1
+    const canPlay = !paused && !document.hidden && wanted === null
     const reach = isPhone() ? wheel.playReachPhone : wheel.playReach
     cards.forEach((card, index) => {
       card.setPlaying(canPlay && Math.abs(offsetOf(index)) < reach)
@@ -238,12 +239,13 @@ export function createWheel(options: WheelOptions) {
     // 1 at rest and 0 as a wheel. It moves the card aside for the text, and on narrow
     // screens it opens a gap for the text below.
     const flatness = ease(1 - bend)
-    // Opening a project brings the card to the middle of the view as it flies
-    const flight = flyEase(openness)
-    const x = (wheelCenter.x + (restCenter.x - wheelCenter.x) * flatness) * (1 - flight)
-    const y = (wheelCenter.y + (restCenter.y - wheelCenter.y) * flatness) * (1 - flight)
+    const x = wheelCenter.x + (restCenter.x - wheelCenter.x) * flatness
+    const y = wheelCenter.y + (restCenter.y - wheelCenter.y) * flatness
     const lightPage = paper[1] > 0.5
-    glow.draw({ view, card, center: { x, y }, flatness, flight, lightPage })
+    // The light moves to the middle of the view while the case study appears
+    const arrival = during(openness, wheel.studyFade)
+    const center = { x: x * (1 - arrival), y: y * (1 - arrival) }
+    glow.draw({ view, card, center, flatness, arrival, lightPage })
     // Behind an open case study there is only the light
     if (openness === 1) return
 
@@ -266,7 +268,12 @@ export function createWheel(options: WheelOptions) {
     gl.uniform1f(uniforms.wheelDepth, (stripLength / (2 * Math.PI)) * bend)
     gl.uniform1f(uniforms.tilt, tilt)
     gl.uniform1f(uniforms.lean, tilt * wheel.lean)
+    // Opening a project moves all the cards back a little and out of focus, while they fade out
+    const away = during(openness, wheel.cardRetreat)
     const pullBack = (phone ? wheel.pullBackPhone : wheel.pullBack) * bend
+    gl.uniform1f(uniforms.pullBack, pullBack + wheel.openRetreat * away)
+    gl.uniform1f(uniforms.blur, wheel.openBlur * away)
+    gl.uniform1f(uniforms.opacity, 1 - during(openness, wheel.cardFade))
     gl.uniform1f(uniforms.bend, bend)
 
     // Paint the far cards first. Soft edges mix with what's behind them, so it must be there.
@@ -278,12 +285,6 @@ export function createWheel(options: WheelOptions) {
     function drawCards(list: typeof farToNear) {
       if (!gl) return
       for (const { card, offset } of list) {
-        // The front card flies at the viewer. The others back away.
-        const flies = Math.abs(offset) < 0.5
-        const retreat = flies ? -wheel.flyDistance : wheel.neighborRetreat
-        const fade = during(openness, flies ? wheel.cardFade : wheel.neighborFade)
-        gl.uniform1f(uniforms.pullBack, pullBack + retreat * flight)
-        gl.uniform1f(uniforms.opacity, 1 - fade)
         gl.uniform1f(uniforms.cardOffset, offset * (spacing + textRoom * flatness))
         gl.uniform1f(uniforms.brightness, brightness(offset, cards.length, bend))
         gl.bindTexture(gl.TEXTURE_2D, card.texture)
@@ -335,13 +336,15 @@ export function createWheel(options: WheelOptions) {
 
   /** One frame of opening or closing a project */
   function stepOpening(dt: number) {
-    // Going to the next project closes this one first, so swap them once it's out of sight
-    if (openness === 0 && study !== wanted) showStudy(wanted)
+    // Going to the next project fades this one out first. Swap them once it's out of sight,
+    // before the cards come back.
+    const outOfSight = openness <= wheel.studyFade[0]
+    if (wanted !== null && study !== wanted && outOfSight) showStudy(wanted)
 
     const goal = wanted !== null && study === wanted ? 1 : 0
     if (openness === goal) return
-    const closing = wanted === null ? wheel.closeDuration : wheel.nextDuration
-    openness = stepOpenness(openness, goal, dt, goal === 1 ? wheel.openDuration : closing)
+    const duration = goal === 1 ? wheel.openDuration : wheel.closeDuration
+    openness = stepOpenness(openness, goal, dt, duration)
     onStudyFade(during(openness, wheel.studyFade))
     if (openness === 1) onOpened()
     if (openness === 0 && wanted === null) showStudy(null)

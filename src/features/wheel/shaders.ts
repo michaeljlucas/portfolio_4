@@ -79,6 +79,7 @@ uniform float brightness; // 0 is the page's color, 1 is normal
 uniform vec3 paper;       // the page's color. Dim things fade into it: black, or light gray.
 uniform float opacity;    // 0 is see-through, 1 is solid
 uniform float viewerDistance;
+uniform float blur;       // how far out of focus the card is, in px. 0 is sharp.
 // How much wider and taller than the card this copy is. 0 for a normal card.
 uniform vec2 spill;
 out vec4 color;
@@ -109,6 +110,25 @@ vec2 cropped() {
   return vec2(imagePoint.x, (imagePoint.y - 0.5) * min(shown, 1.0) + 0.5);
 }
 
+/**
+ * The picture, out of focus: the average of 32 spots in a circle around this one.
+ * Each spot turns by the golden angle from the last, which spreads them out evenly.
+ */
+vec3 blurredPicture(vec2 middle) {
+  const float SPOTS = 32.0;
+  const float GOLDEN_ANGLE = 2.39996;
+  // Read from a smaller copy of the picture, with pixels big enough to fill the gaps between spots
+  float pixelsPerPx = float(textureSize(image, 0).x) / cardSize.x;
+  float level = max(log2(blur * pixelsPerPx * 2.0 / sqrt(SPOTS)), 0.0);
+  vec3 total = vec3(0.0);
+  for (float i = 0.5; i < SPOTS; i++) {
+    float angle = i * GOLDEN_ANGLE;
+    vec2 away = vec2(cos(angle), sin(angle)) * sqrt(i / SPOTS) * blur;
+    total += textureLod(image, middle + away / cardSize, level).rgb;
+  }
+  return total / SPOTS;
+}
+
 /** The color a card casts to its left, under the sidebar: its picture, mirrored and blurry */
 vec4 spilledLight() {
   // This copy is bigger than the card, so work out where the card itself would be
@@ -137,13 +157,14 @@ void main() {
   // fwidth() says how much the distance changes from one screen pixel to the next.
   float edge = outside();
   float onePixel = max(fwidth(edge), 0.001);
-  float cover = 1.0 - smoothstep(-onePixel, 0.0, edge);
+  // A blurred card gets a soft edge too, twice as wide as the blur.
+  float cover = 1.0 - smoothstep(-onePixel - blur * 2.0, 0.0, edge);
   // Skip empty pixels completely, so they can't hide the cards behind them
   if (cover < 0.01) discard;
 
   vec3 surface = normalize(facing);
   vec3 toViewer = normalize(vec3(0.0, 0.0, viewerDistance) - place);
-  vec3 picture = texture(image, cropped()).rgb;
+  vec3 picture = blur > 0.0 ? blurredPicture(cropped()) : texture(image, cropped()).rgb;
 
   // dot() compares two directions: 1 is the same way, 0 is side on, below 0 is facing away
   float towardViewer = dot(surface, toViewer);
