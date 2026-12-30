@@ -144,7 +144,7 @@
 
   /* Space above the card. On short phones this gives way first, and then the card's height. */
   .area::before {
-    flex: 0 1000 6svh;
+    flex: 0 1000 calc(3svh - var(--space-md) / 2);
     content: '';
   }
 
