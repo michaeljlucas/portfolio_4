@@ -18,7 +18,8 @@ type SectionHeaderProps = {
  */
 export function SectionHeader({ section, sections }: SectionHeaderProps) {
   const header = useRef<HTMLDivElement>(null)
-  const stuck = useStuck(header)
+  const place = useStuck(header)
+  const stuck = place === 'stuck'
   const [wantsOpen, setOpen] = useState(false)
   const open = wantsOpen && stuck
   const button = useRef<HTMLButtonElement>(null)
@@ -54,7 +55,7 @@ export function SectionHeader({ section, sections }: SectionHeaderProps) {
   }, [open])
 
   return (
-    <div ref={header} className={`${styles.header} ${open ? styles.open : ''}`}>
+    <div ref={header} className={`${styles.header} ${styles[place] ?? ''} ${open ? styles.open : ''}`}>
       {stuck ? (
         <button
           ref={button}

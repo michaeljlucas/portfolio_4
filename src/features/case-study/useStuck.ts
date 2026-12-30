@@ -1,11 +1,14 @@
 import { useEffect, useState, type RefObject } from 'react'
 
+/** waiting: not at the top yet. stuck: held at the top. passed: pushed away again. */
+type Place = 'waiting' | 'stuck' | 'passed'
+
 /**
- * True while a sticky element is held at the top of the window. CSS can stick it there,
- * but can't tell us when. So on every scroll, compare its section with the line it sticks to.
+ * Where a sticky element is. CSS can stick it to the top of the window, but can't tell us
+ * when. So on every scroll, compare its section with the line it sticks to.
  */
 export function useStuck(ref: RefObject<HTMLElement | null>) {
-  const [stuck, setStuck] = useState(false)
+  const [place, setPlace] = useState<Place>('waiting')
 
   useEffect(() => {
     const element = ref.current
@@ -13,11 +16,12 @@ export function useStuck(ref: RefObject<HTMLElement | null>) {
     if (!element || !section) return
 
     function update() {
-      // Not a number on wide screens, where the element is hidden. Then this is false.
+      // Not a number on wide screens, where the element is hidden. Then it is always passed.
       const line = parseFloat(getComputedStyle(element!).top)
-      const { top, bottom } = section!.getBoundingClientRect()
       // A jump can stop a fraction of a pixel short, so allow one
-      setStuck(top <= line + 1 && bottom > line + 1)
+      if (section!.getBoundingClientRect().top > line + 1) setPlace('waiting')
+      // The end of its section pushes it up, until all of it is above the line
+      else setPlace(element!.getBoundingClientRect().bottom > line + 1 ? 'stuck' : 'passed')
     }
 
     update()
@@ -31,5 +35,5 @@ export function useStuck(ref: RefObject<HTMLElement | null>) {
     }
   }, [ref])
 
-  return stuck
+  return place
 }

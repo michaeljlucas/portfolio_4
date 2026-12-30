@@ -13,6 +13,11 @@
     display: block;
   }
 
+  /* Pushed away by the next one. Without this it shows again above the bar on phones. */
+  .passed {
+    opacity: 0;
+  }
+
   /* So its list lies over the next section's header */
   .open {
     z-index: 3;
