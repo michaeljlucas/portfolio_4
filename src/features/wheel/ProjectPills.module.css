@@ -48,7 +48,7 @@
 
 .pill[aria-current]::after {
   height: 36px;
-  background: var(--color-bg-accent);
+  background: var(--project-tint);
 }
 
 .pill:focus-visible {
@@ -71,6 +71,10 @@
   .pill::after {
     width: 4px;
     height: 10px;
+    background: var(--color-text-primary);
+    /* Keeps them visible over a light video */
+    box-shadow: 0 0 6px rgb(0 0 0 / 60%);
+    opacity: 0.6;
   }
 
   .pill[aria-current] {
@@ -79,5 +83,7 @@
 
   .pill[aria-current]::after {
     height: 22px;
+    background: var(--project-tint);
+    opacity: 1;
   }
 }

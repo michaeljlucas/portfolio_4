@@ -1,7 +1,6 @@
 /* No blur of its own: it sits on the sidebar, which is already glass */
 .link {
-  composes: smoothCorners from '../styles/surfaces.module.css';
-  --corner: var(--radius-card);
+  composes: pill from '../styles/surfaces.module.css';
   position: relative;
   display: flex;
   flex: none;
@@ -14,7 +13,7 @@
   padding-right: calc(var(--space-lg) - var(--stroke-default));
   /* Cuts off the label while the link is narrow */
   overflow: hidden;
-  border: var(--stroke-default) solid var(--color-glass-item-border);
+  border: var(--stroke-default) solid transparent;
   background-color: var(--color-glass-item);
   font-family: var(--type-body-lg-family);
   font-size: var(--type-body-lg-size);
@@ -46,7 +45,6 @@
 }
 
 .link[aria-current='page'] {
-  border-color: var(--color-glass-item-active-border);
   background-color: var(--color-glass-item-active);
 }
 

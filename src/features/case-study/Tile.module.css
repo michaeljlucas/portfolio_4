@@ -42,10 +42,41 @@
   line-height: var(--type-body-lg-line-height);
 }
 
+.small {
+  gap: var(--space-2xl);
+  min-height: 0;
+}
+
+/* The label on the left and the text beside it, lined up with a row of three tiles */
+.large {
+  flex-direction: row;
+  justify-content: start;
+  gap: var(--space-xl);
+  min-height: 0;
+}
+
+.large .label {
+  flex: none;
+  width: calc((100% - var(--space-xl)) / 3);
+}
+
+.large .text {
+  max-width: 720px;
+}
+
 /* Phones: the tiles are stacked, so they only get as tall as they need */
 @media (max-width: 640px) {
   .tile {
     gap: var(--space-2xl);
     min-height: 0;
+  }
+
+  .large {
+    flex-direction: column;
+    gap: var(--space-2xl);
+  }
+
+  .large .label {
+    width: auto;
   }
 }

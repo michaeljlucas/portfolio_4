@@ -5,9 +5,8 @@
   align-items: center;
   gap: var(--space-2xl);
   padding: var(--space-2xl);
-  border: var(--stroke-default) solid var(--color-glass-border);
-  background: var(--color-glass-surface);
-  color: var(--color-text-primary);
+  background: var(--project-tint);
+  color: var(--project-on-tint);
   text-decoration: none;
 }
 
@@ -26,7 +25,7 @@
 }
 
 .label {
-  color: var(--color-text-muted);
+  color: var(--project-on-tint-muted);
   font-size: var(--type-label-size);
   font-weight: var(--type-label-weight);
   line-height: var(--type-label-line-height);
@@ -41,19 +40,23 @@
 }
 
 .description {
-  color: var(--color-text-secondary);
+  color: var(--project-on-tint-muted);
   font-size: var(--type-body-lg-size);
   line-height: var(--type-body-lg-line-height);
 }
 
 .button {
-  composes: button from '../../components/Button.module.css';
+  composes: base from '../../components/Button.module.css';
+  composes: pill from '../../styles/surfaces.module.css';
+  margin-top: var(--space-sm);
+  background: var(--project-on-tint);
+  color: var(--project-tint);
 }
 
 /* Anywhere on the card lights up the button, because the whole card is the link */
 @media (hover: hover) {
   .card:hover .button {
-    background-color: var(--color-glass-item-hover);
+    background: var(--color-bg-page);
   }
 }
 

@@ -24,13 +24,13 @@ Your reminders and empty image slots show with `npm run dev`, and never on the l
 - [ ] **Create 3, Outcome.** What happened after launch?
 - [ ] **Create 3, Library.** Four images for the carousel, with captions. Until then the live page shows only the text.
 - [ ] **Create 3, System.** Designed in Figma but not built. It needs the real colors, icons and a component.
-- [ ] **The other four projects.** They need facts, a three-part summary, and a one-word `tag` for each section. Without tags, the navigation and the sticky headers show the full titles, which are too long for them.
+- [ ] **The other four projects.** They need facts, a three-part summary and an edit of the text. Their section names are done.
 - [ ] **Section headers in Figma.** On phones and tablets, sticky headers with a dropdown replaced the row of tags. Figma still shows the tags.
 - [ ] **Subtitle size in Figma.** The site uses the h3 token (28 on 36). Figma's h3 style is typed in as 24 on 28.
 
 ## Wheel on phones
 
-- [ ] **Pagination pills.** They lie over the video and are hard to see on some, like 360 Estates and Insellerate Marketing. One idea: white pills with a soft shadow.
+- [x] **Pagination pills.** On phones they are white with a soft shadow, and the current one is in the project's pastel.
 
 ## Icons
 

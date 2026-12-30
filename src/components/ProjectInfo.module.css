@@ -11,6 +11,11 @@
   margin: 0;
 }
 
+/* Sets the button apart from the words */
+.role {
+  margin-bottom: var(--space-sm);
+}
+
 .title {
   font-family: var(--type-h2-family);
   font-size: var(--type-h2-size);

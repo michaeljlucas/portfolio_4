@@ -23,18 +23,25 @@
 .panel {
   composes: smoothCorners;
   --corner: var(--radius-panel);
-  border: var(--stroke-default) solid var(--color-glass-border);
+  /* Only just visible, so it has an edge over black */
+  border: var(--stroke-default) solid var(--color-glass-item);
   background: var(--color-glass-surface);
   backdrop-filter: blur(26px) saturate(1.7);
-  box-shadow: inset 0 1px 0 var(--color-glass-highlight);
+}
+
+/*
+  There are two shapes: circles and pills for things you press, big soft tiles for content.
+  A pill is round already, so it doesn't need smooth corners.
+*/
+.pill {
+  border-radius: var(--radius-pill);
 }
 
 /* Glass for small things that float over video: buttons */
 .control {
-  composes: smoothCorners;
-  --corner: var(--radius-card);
-  border: var(--stroke-default) solid var(--color-glass-item-active-border);
+  composes: pill;
+  /* See-through. High contrast mode draws it, so the button keeps an edge there. */
+  border: var(--stroke-default) solid transparent;
   background: var(--color-glass-item-active);
   backdrop-filter: blur(18px) saturate(1.7) brightness(0.6);
-  box-shadow: inset 0 1px 0 var(--color-glass-highlight);
 }

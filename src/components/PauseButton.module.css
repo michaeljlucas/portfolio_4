@@ -1,6 +1,7 @@
-/* The same row as the links, but with no fill, because it is a setting */
+/* The same row as the links. An outline and no fill, because it is a setting. */
 .button {
   composes: link from './NavLink.module.css';
+  border-color: var(--color-glass-item-border);
   background: none;
   color: var(--color-text-on-glass);
   text-align: left;

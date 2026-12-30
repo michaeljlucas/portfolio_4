@@ -16,6 +16,7 @@ export function ProjectPills({ current, onPick }: ProjectPillsProps) {
           <button
             type="button"
             className={styles.pill}
+            data-project={project.slug}
             aria-label={project.title}
             aria-current={index === current ? 'true' : undefined}
             onClick={() => onPick(index)}

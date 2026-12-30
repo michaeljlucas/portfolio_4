@@ -267,13 +267,13 @@
   --type-h1-tracking: var(--tracking-tight-4);
 
   --type-h2-family: var(--font-sans);
-  --type-h2-weight: var(--font-weight-medium);
+  --type-h2-weight: var(--font-weight-regular);
   --type-h2-size: var(--font-size-40);
   --type-h2-line-height: var(--line-height-44);
   --type-h2-tracking: var(--tracking-tight-3);
 
   --type-h3-family: var(--font-sans);
-  --type-h3-weight: var(--font-weight-medium);
+  --type-h3-weight: var(--font-weight-regular);
   --type-h3-size: var(--font-size-28);
   --type-h3-line-height: var(--line-height-36);
   --type-h3-tracking: var(--tracking-tight-2);

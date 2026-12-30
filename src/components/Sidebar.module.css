@@ -4,6 +4,10 @@
 */
 .sidebar {
   composes: panel from '../styles/surfaces.module.css';
+  /* Follows the curve of the round buttons inside: their radius, plus the space around them */
+  --around: var(--space-md);
+  border-radius: calc(var(--size-control-md) / 2 + var(--around));
+  corner-shape: round;
   position: fixed;
   z-index: 1;
   top: var(--space-md);
@@ -12,10 +16,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  padding: var(--space-md);
-  box-shadow:
-    inset 0 1px 0 var(--color-glass-highlight),
-    0 12px 40px var(--color-shadow-ambient);
+  padding: var(--around);
+  box-shadow: 0 12px 40px var(--color-shadow-ambient);
 }
 
 /* The links take the rest of the height, so the pause button can sit at the bottom */
@@ -42,8 +44,7 @@
 }
 
 .profile {
-  composes: smoothCorners from '../styles/surfaces.module.css';
-  --corner: var(--radius-card);
+  composes: pill from '../styles/surfaces.module.css';
   position: relative;
   display: flex;
   flex: none;
@@ -54,8 +55,7 @@
   /* Figma measures padding from the outside of the border, CSS from the inside */
   padding: calc(var(--space-xs) - var(--stroke-default));
   overflow: hidden;
-  border: var(--stroke-default) solid var(--color-glass-item-active-border);
-  background-color: var(--color-glass-item-active);
+  border: var(--stroke-default) solid transparent;
   color: var(--color-text-primary);
   font-family: var(--type-body-lg-family);
   font-size: var(--type-body-lg-size);
@@ -73,8 +73,7 @@
 }
 
 .photo {
-  composes: smoothCorners from '../styles/surfaces.module.css';
-  --corner: var(--radius-inset);
+  composes: pill from '../styles/surfaces.module.css';
   flex: none;
   width: var(--size-avatar);
   height: var(--size-avatar);
@@ -107,8 +106,8 @@
   .sidebar {
     right: var(--space-md);
     bottom: auto;
+    --around: var(--space-sm);
     gap: 0;
-    padding: var(--space-sm);
   }
 
   .top {
@@ -121,19 +120,17 @@
   .profile:hover {
     flex: 1;
     width: auto;
-    border-color: transparent;
     background: none;
   }
 
   .menuButton {
-    composes: smoothCorners from '../styles/surfaces.module.css';
-    --corner: var(--radius-card);
+    composes: pill from '../styles/surfaces.module.css';
     position: relative;
     flex: none;
     width: var(--size-control-md);
     height: var(--size-control-md);
     padding: 0;
-    border: var(--stroke-default) solid var(--color-glass-item-border);
+    border: var(--stroke-default) solid transparent;
     background: var(--color-glass-item);
     color: var(--color-text-primary);
     cursor: pointer;

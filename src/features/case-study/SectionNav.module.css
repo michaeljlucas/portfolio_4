@@ -17,6 +17,8 @@
   align-items: center;
   gap: var(--space-md);
   min-height: var(--size-control-sm);
+  /* Keeps long names apart when they need two lines */
+  padding: var(--space-xs) 0;
   border-radius: var(--radius-control);
   color: var(--color-text-muted);
   font-size: var(--type-label-size);

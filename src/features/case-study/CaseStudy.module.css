@@ -56,10 +56,7 @@
 }
 
 .overview {
-  font-size: var(--type-body-lg-size);
-  line-height: var(--type-body-lg-line-height);
-  max-width: 720px;
-  color: var(--color-text-secondary);
+  width: 100%;
 }
 
 .body {

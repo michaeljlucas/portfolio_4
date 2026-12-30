@@ -1,6 +1,5 @@
 import type { StudySection as Section } from '../../data/projects'
 import { Carousel } from './Carousel'
-import { Facts } from './Facts'
 import { Picture } from './Picture'
 import { SectionHeader } from './SectionHeader'
 import { sectionId } from './sectionId'
@@ -24,7 +23,13 @@ export function StudySection({ section, sections }: { section: Section; sections
         <p className={styles.body}>{section.body}</p>
       </div>
 
-      {section.steps && <Facts facts={section.steps} />}
+      {section.steps && (
+        <dl className={styles.steps}>
+          {section.steps.map((step) => (
+            <Tile key={step.text} label={step.label} text={step.text} size="small" />
+          ))}
+        </dl>
+      )}
 
       {section.insight && (
         <dl className={styles.insight}>

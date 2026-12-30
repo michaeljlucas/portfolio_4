@@ -45,7 +45,11 @@ export function CaseStudy({ project }: { project: Project }) {
             ))}
           </dl>
         ) : (
-          <p className={styles.overview}>{project.overview}</p>
+          project.overview && (
+            <dl className={styles.overview}>
+              <Tile label="About" text={project.overview} tone="project" size="large" />
+            </dl>
+          )
         )}
       </header>
 

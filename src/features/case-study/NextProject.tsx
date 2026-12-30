@@ -5,7 +5,8 @@ import styles from './NextProject.module.css'
 /** The way on at the end of a case study. The whole card is one link. */
 export function NextProject({ project }: { project: Project }) {
   return (
-    <Link className={styles.card} to={`/work/${project.slug}`}>
+    // In the next project's pastel, not this one's
+    <Link className={styles.card} to={`/work/${project.slug}`} data-project={project.slug}>
       <div className={styles.words}>
         <p className={styles.label}>Next project</p>
         <h2 className={styles.title}>{project.title}</h2>

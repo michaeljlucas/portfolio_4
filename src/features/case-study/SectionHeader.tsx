@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icon'
 import type { StudySection } from '../../data/projects'
 import { jumpToSection } from './jumpToSection'
 import { sectionId, sectionLabel } from './sectionId'
+import { useStuck } from './useStuck'
 import styles from './SectionHeader.module.css'
 
 type SectionHeaderProps = {
@@ -12,13 +13,19 @@ type SectionHeaderProps = {
 
 /**
  * Phones and tablets: the section's name, which stays at the top while you read the section.
- * Pressing it opens a list of the other sections. Wide screens have SectionNav instead.
+ * Only while it is up there, it is a button that opens a list of the other sections.
+ * Wide screens have SectionNav instead.
  */
 export function SectionHeader({ section, sections }: SectionHeaderProps) {
-  const [open, setOpen] = useState(false)
   const header = useRef<HTMLDivElement>(null)
+  const stuck = useStuck(header)
+  const [wantsOpen, setOpen] = useState(false)
+  const open = wantsOpen && stuck
   const button = useRef<HTMLButtonElement>(null)
   const listId = useId()
+
+  // Scrolled away with the list open: start closed next time
+  if (wantsOpen && !stuck) setOpen(false)
 
   // While the list is open: Escape, touching anything else or tabbing past the end closes it
   useEffect(() => {
@@ -48,20 +55,24 @@ export function SectionHeader({ section, sections }: SectionHeaderProps) {
 
   return (
     <div ref={header} className={`${styles.header} ${open ? styles.open : ''}`}>
-      <button
-        ref={button}
-        type="button"
-        className={styles.button}
-        aria-expanded={open}
-        aria-controls={open ? listId : undefined}
-        onClick={() => setOpen(!open)}
-      >
-        <span className={styles.label}>{sectionLabel(section)}</span>
-        <span className="visually-hidden">, show other sections</span>
-        <span className={styles.arrow}>
-          <Icon name="chevron-down" />
-        </span>
-      </button>
+      {stuck ? (
+        <button
+          ref={button}
+          type="button"
+          className={styles.button}
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          onClick={() => setOpen(!open)}
+        >
+          <span className={styles.label}>{sectionLabel(section)}</span>
+          <span className="visually-hidden">, show other sections</span>
+          <span className={styles.arrow}>
+            <Icon name="chevron-down" />
+          </span>
+        </button>
+      ) : (
+        <p className={styles.name}>{sectionLabel(section)}</p>
+      )}
 
       {open && (
         <nav id={listId} className={styles.panel} aria-label="Other sections">

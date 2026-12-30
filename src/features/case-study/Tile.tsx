@@ -9,12 +9,14 @@ type TileProps = {
    * white: a second highlight. Use at most one light tile in a group.
    */
   tone?: 'dark' | 'project' | 'white'
+  /** small: for a word or two. large: for one tile that fills the row. */
+  size?: 'small' | 'large'
 }
 
 /** A solid block for one idea. Goes inside a <dl>, which pairs each label with its text. */
-export function Tile({ label, text, tone = 'dark' }: TileProps) {
+export function Tile({ label, text, tone = 'dark', size }: TileProps) {
   return (
-    <div className={`${styles.tile} ${styles[tone]}`}>
+    <div className={`${styles.tile} ${styles[tone]} ${size ? styles[size] : ''}`}>
       <dt className={styles.label}>{label}</dt>
       <dd className={styles.text}>{text}</dd>
     </div>

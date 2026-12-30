@@ -19,7 +19,8 @@
   }
 }
 
-.button {
+.button,
+.name {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -34,6 +35,13 @@
   font-weight: var(--type-label-weight);
   line-height: var(--type-label-line-height);
   text-align: left;
+}
+
+.name {
+  margin: 0;
+}
+
+.button {
   cursor: pointer;
 }
 
@@ -46,7 +54,15 @@
 
 .arrow {
   color: var(--color-text-primary);
+  /* Fades in when the header reaches the top */
+  animation: appear var(--hover-duration);
   transition: transform var(--hover-duration);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 .open .arrow {
@@ -65,7 +81,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-sm);
-  border: var(--stroke-default) solid var(--color-glass-border);
   background: var(--color-bg-panel);
 }
 

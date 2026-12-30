@@ -18,7 +18,7 @@ export type Fact = {
 
 /** Only the title, body and images are required. The page skips whatever is missing. */
 export type StudySection = {
-  /** One word, shown above the title and in the navigation. Without it, the title is used. */
+  /** One to three words, shown above the title and in the navigation. Without it, the title is used. */
   tag?: string
   title: string
   body: string
@@ -200,6 +200,7 @@ export const projects: Project[] = [
     },
     sections: [
       {
+        tag: "Search",
         title: "Search as the interface, not a feature inside it",
         body: "CNN Newsource distributes footage across a network of a thousand-plus affiliate stations, where producers and reporters are pulling clips against a broadcast clock. Browsing an archive at that scale isn't viable when air time is in twenty minutes. So the redesign inverted the usual asset-manager structure: search occupies a permanent sidebar rather than sitting in a corner, results fill the rest of the screen, and there's no landing state to pass through first. Filters run from term handling — all, any, exact — through categories and tags down to a past-hour range, which exists for exactly one situation: something is breaking and the footage is minutes old.",
         images: [
@@ -212,6 +213,7 @@ export const projects: Project[] = [
         ],
       },
       {
+        tag: "Saved searches",
         title: "Saving beats, not queries",
         body: "A station covering wildfires isn't running a search once. It's running it every day for three weeks, then again next season. I built saved searches as persistent, named objects — 'Wildfires CA,' '2020 Election,'' 'Heatwave' — sitting in a dropdown beside the search field, so a producer returning to an ongoing story picks up where they left off instead of reconstructing a filter set from memory. It treats the unit of work as the story rather than the query, which is how newsrooms actually organize.",
         images: [
@@ -224,6 +226,7 @@ export const projects: Project[] = [
         ],
       },
       {
+        tag: "Detail panel",
         title: "A detail panel that doesn't cost you your place",
         body: "Choosing between four similar clips means comparing them, and a full page change per asset turns that into four round trips. Selecting a result opens a detail panel to the right of the list instead — a larger player for previewing, with metadata and script on separate tabs — so the result set stays on screen throughout. Comparison is the actual task, and the layout is built around it rather than around viewing one asset at a time.",
         images: [
@@ -236,6 +239,7 @@ export const projects: Project[] = [
         ],
       },
       {
+        tag: "Story folders",
         title: "Standing folders that collect footage as it arrives",
         body: "Some stories don't end, they accumulate. Search folders let a producer configure a name, source, and filter set once, then leave it running — matching assets collect into the folder as they come into the system, including uploads from other affiliate stations covering the same story. The folders sit fixed below the header rather than filed away in a menu, so new material announces itself instead of waiting to be discovered. It's the difference between checking whether footage arrived and being told that it did.",
         images: [
@@ -266,6 +270,7 @@ export const projects: Project[] = [
     },
     sections: [
       {
+        tag: "Design system",
         title: "The design system I wrote here is still in production six years later",
         body: "Beyond color, the CRM's forms had drifted from standard conventions — radio buttons standing in for checkboxes, controls sized well past their click targets, the same input pattern solved three different ways across three screens. Loan officers live in these forms all day, so every inconsistency is a small tax paid over and over. I standardized the control set against the behavior each one is supposed to signal — single choice versus multiple, destructive versus routine — and folded those rules into the same guideline the color system lived in.",
         images: [
@@ -278,6 +283,7 @@ export const projects: Project[] = [
         ],
       },
       {
+        tag: "Icon toolbar",
         title: "Twelve icons that replaced a dropdown menu",
         body: "A loan application moves through a lot of states, and each one has an action attached — schedule a follow-up call, send it to an underwriter, pull the borrower's credit. All of it was buried in a text dropdown, which meant every routine action cost a click to open, a scan to find, and a click to select. I illustrated a set of twelve icons and built them into a persistent toolbar, each with a tooltip for the actions that have no conventional symbol, so the things a loan officer does dozens of times a day sit in fixed positions they can learn and hit directly.",
         images: [
@@ -296,6 +302,7 @@ export const projects: Project[] = [
         ],
       },
       {
+        tag: "Lead alerts",
         title: "Leads that arrive without stealing focus",
         body: "New leads need to reach a loan officer quickly, but not at the cost of interrupting whatever they're in the middle of. I designed the layout and styling for a notification that anchors to the bottom-right corner, announces the assignment, and times out on its own — visible enough to catch, quiet enough to ignore. Because a missed lead is missed revenue, nothing depends on the officer seeing it in the moment: anything dismissed lands in an inbox in the header, marked with a count badge in orange against the navy bar so an unread lead is legible from anywhere in the app.",
         images: [
@@ -308,6 +315,7 @@ export const projects: Project[] = [
         ],
       },
       {
+        tag: "For managers",
         title: "Manager Tools",
         body: "A manager might want to reassign leads, change the status (which step an application was at), or export data for sales reports.",
         images: [
@@ -338,6 +346,7 @@ export const projects: Project[] = [
     },
     sections: [
       {
+        tag: "Camera rig",
         title: "The DIY Camera Prototypes, 3D modeled and Printed",
         body: "Before Insta360 and GoPro debuted their own consumer 360 degree video cameras, a 360 video cameras could only be had by DIY fabrication. For each prototype, in SolidWorks, I designed the 3D model which I then printed for mounting the camera array which together would overlap their video coverage sufficiently to create a fully stitched 360 video.The design took various forms from an earlier 12 GoPro camera array to, finally, a 3 camera setup. In the last design, I disassembled GoPro action cameras and replaced their wide-angle fixed lens with a fish eye lens.",
         images: [
@@ -350,6 +359,7 @@ export const projects: Project[] = [
         ],
       },
       {
+        tag: "Motion graphics",
         title: "360 Video: Inventing 360 Motion Graphics",
         body: "At this early point in immersive video there wasn't much in existing conventions for motion graphics. As we were attempting to apply the medium to property tours, we had to invent graphical ways to best present the property and its distinguishing features, and, bring attention to the real estate agent themselves. For transitions (changing rooms for instance) what I came up with, is overlay with animated text. The text could name the location change. I also used call outs, a sort of floating sign, that would be used to point out highlights of the property (granite countertops, for example).",
         images: [
@@ -368,6 +378,7 @@ export const projects: Project[] = [
         ],
       },
       {
+        tag: "Branding",
         title: "Branding: The House Headset",
         body: "I created this registered trademark logo. I purposely choose to use less precise, a more hand cut look for its lines to invoke a crafted appearance. The image, an obvious combination of a home and VR headset with eye cutouts in place of house windows, meant to convey 'looking in' to the property.",
         images: [
@@ -380,6 +391,7 @@ export const projects: Project[] = [
         ],
       },
       {
+        tag: "Website",
         title: "Website and Marketing",
         body: "The main purpose of the website was to demonstrate this new medium and emphasis its value to real estate agents. They would be able to 'personally' (a realtor needing to pitch themselves) show and share a property remotely. One showing, one capture and done. Secondary purpose of the site was to generate a lead for the selling of our 360 video capture service.",
         images: [
@@ -416,6 +428,7 @@ export const projects: Project[] = [
     },
     sections: [
       {
+        tag: "Rebrand",
         title: "Branding: Website Redesign",
         body: "The CRM app and the website diverged and were inconsistent in branding. I redesigned the website and the company’s branding as part of bringing the company and its product visually inline with one another.",
         images: [
@@ -434,6 +447,7 @@ export const projects: Project[] = [
         ],
       },
       {
+        tag: "Illustration",
         title: "Illustrations",
         body: "I created these illustrations for use on the website design and for marketing, particularly the white pages mortgage marketing survey that was done yearly.",
         images: [
@@ -452,6 +466,7 @@ export const projects: Project[] = [
         ],
       },
       {
+        tag: "Landing page",
         title: "Lead Landing Page",
         body: "To collect leads for sales to schedule product demos, I designed and coded a landing page. The page showed animations of key features of the app and featured an animated background done with GSAP a javascript based animation platform. Designed feedback came directly from the sales team.",
         images: [
@@ -464,6 +479,7 @@ export const projects: Project[] = [
         ],
       },
       {
+        tag: "Release shirts",
         title: "Release V4 Swag",
         body: "We celebrated the V4 release as a team by having silkscreen shirts made. I illustrated its design. The version name, Kilimanjaro, came from the product owner and founder who had came back from the climbing to its peak.",
         images: [

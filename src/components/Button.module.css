@@ -50,8 +50,7 @@
 
 .glow {
   composes: base;
-  composes: smoothCorners from '../styles/surfaces.module.css';
-  --corner: var(--radius-card);
+  composes: pill from '../styles/surfaces.module.css';
   --edge: var(--stroke-focus);
   --light: conic-gradient(
     from var(--turn),
@@ -79,7 +78,6 @@
   /* Reaches over the button's own border */
   inset: calc(var(--stroke-default) * -1);
   border-radius: inherit;
-  corner-shape: inherit;
   content: '';
 }
 
