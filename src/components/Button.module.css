@@ -38,7 +38,9 @@
 /* The main button: a violet blue that gets deeper toward the bottom. One per screen. */
 .main {
   composes: base;
-  composes: pill from '../styles/surfaces.module.css';
+  composes: smoothCorners from '../styles/surfaces.module.css';
+  /* The navigation's shape, with a smaller corner because the button is less tall */
+  --corner: var(--radius-card);
   border: 0;
   /* No border, so the padding makes up for it */
   padding: 0 var(--space-lg);

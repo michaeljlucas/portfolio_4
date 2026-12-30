@@ -11,43 +11,38 @@
   pointer-events: auto;
 }
 
-/* The button is bigger than the pill you see, so it is easy to hit */
+/* The button is much wider than the dot you see, so it is easier to hit.
+   Its height also sets how far apart the dots are. */
 .pill {
   display: grid;
   place-items: center;
   width: var(--size-control-md);
-  height: 28px;
+  height: var(--space-lg);
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
-  transition: height var(--slide);
 }
 
 .pill::after {
   content: '';
   width: 6px;
-  height: 14px;
+  aspect-ratio: 1;
   border-radius: var(--radius-pill);
   background: var(--color-border-strong);
   transition:
-    height var(--slide),
-    background-color var(--hover-duration);
+    background-color var(--hover-duration),
+    opacity var(--hover-duration);
 }
 
 @media (hover: hover) {
   .pill:hover::after {
-    height: 20px;
     background: var(--color-text-primary);
   }
 }
 
-.pill[aria-current] {
-  height: 48px;
-}
-
+/* All the same size, so only the color shows which one you are on */
 .pill[aria-current]::after {
-  height: 36px;
   background: var(--color-marker-current);
 }
 
@@ -60,29 +55,19 @@
 @media (max-width: 640px) {
   .pills {
     position: absolute;
-    right: 0;
-  }
-
-  /* Smaller than beside the card. 24px is the least a button should be to hit it reliably. */
-  .pill {
-    height: 24px;
+    /* The buttons reach a little past the card, so the dots sit close to its edge */
+    right: calc(var(--space-sm) * -1);
   }
 
   .pill::after {
-    width: 4px;
-    height: 10px;
+    width: var(--space-sm);
     /* White in light mode too, because they lie over a video. The shadow helps on pale ones. */
     background: var(--color-text-on-accent);
     box-shadow: 0 0 6px var(--color-bg-scrim);
-    opacity: 0.6;
-  }
-
-  .pill[aria-current] {
-    height: 32px;
+    opacity: 0.4;
   }
 
   .pill[aria-current]::after {
-    height: 22px;
     background: var(--project-tint);
     opacity: 1;
   }

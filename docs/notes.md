@@ -30,7 +30,7 @@ Your reminders and empty image slots show with `npm run dev`, and never on the l
 
 ## Wheel on phones
 
-- [x] **Pagination pills.** On phones they are white with a soft shadow, and the current one is in the project's pastel.
+- [x] **Pagination pills.** Circles, all the same size. On phones they are white with a soft shadow, and the current one is in the project's pastel.
 
 ## Icons
 

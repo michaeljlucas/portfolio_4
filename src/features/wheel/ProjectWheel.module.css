@@ -160,6 +160,13 @@
     transform: none;
   }
 
+  /* Lines the words up with the photo in the top bar */
+  .info :is(h2, p) {
+    padding-left: var(--space-md);
+    /* If a line is too long, split it evenly instead of leaving one word behind */
+    text-wrap: balance;
+  }
+
   /* As wide as the top bar */
   .info button {
     position: fixed;
