@@ -30,10 +30,8 @@
 }
 
 .label {
+  composes: eyebrow from '../../styles/text.module.css';
   color: var(--label-color);
-  font-size: var(--type-label-size);
-  font-weight: var(--type-label-weight);
-  line-height: var(--type-label-line-height);
 }
 
 .text {

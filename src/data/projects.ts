@@ -8,6 +8,10 @@ export type StudyImage = {
   alt: string
   /** Shown under the picture */
   caption?: string
+  /** Phones crop the intro picture tall. How far from the left the part they keep is: 0% to 100%. */
+  phoneFocus?: string
+  /** Another picture for phones, when cropping would ruin this one */
+  phoneSrc?: string
 }
 
 /** A small label with a line of text, like "Company: Bitcentral" */
@@ -78,6 +82,7 @@ export const projects: Project[] = [
       height: 900,
       alt: "Create 3 on a laptop, with folders, a video player and a timeline of green clips",
       caption: "Create 3, main view",
+      phoneFocus: "15%",
     },
     summary: [
       { label: "Problem", text: "A full redesign of a live newsroom tool, starting from a rough set of requirements." },
@@ -197,6 +202,7 @@ export const projects: Project[] = [
       width: 1600,
       height: 900,
       alt: "CNN Newsource, main view",
+      phoneFocus: "10%",
     },
     sections: [
       {
@@ -267,6 +273,7 @@ export const projects: Project[] = [
       width: 1600,
       height: 804,
       alt: "Insellerate, main view",
+      phoneFocus: "0%",
     },
     sections: [
       {
@@ -343,6 +350,8 @@ export const projects: Project[] = [
       width: 1600,
       height: 800,
       alt: "360 Estates, main view",
+      // Without the strip of mirrored text along the bottom
+      phoneSrc: "/images/studies/threesixtyestates_16_phone.jpg",
     },
     sections: [
       {
@@ -425,6 +434,9 @@ export const projects: Project[] = [
       width: 1038,
       height: 696,
       alt: "Insellerate Marketing, main view",
+      // The logo is too wide for a phone
+      phoneSrc: "/images/studies/inselleratemarketing_13.jpg",
+      phoneFocus: "65%",
     },
     sections: [
       {

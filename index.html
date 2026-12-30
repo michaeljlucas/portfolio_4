@@ -19,7 +19,7 @@
         document.documentElement.dataset.theme = theme ?? 'light'
       }
     </script>
-    <!-- Fetches both weights of the font right away, instead of after the CSS has asked for it -->
+    <!-- Fetches every weight of the font right away, instead of after the CSS has asked for it -->
     <link
       rel="preload"
       href="/src/assets/fonts/poppins-latin-400.woff2"
@@ -30,6 +30,13 @@
     <link
       rel="preload"
       href="/src/assets/fonts/poppins-latin-500.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/src/assets/fonts/poppins-latin-600.woff2"
       as="font"
       type="font/woff2"
       crossorigin

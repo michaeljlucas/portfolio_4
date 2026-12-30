@@ -23,10 +23,8 @@
 }
 
 .tag {
-  color: var(--color-text-muted);
-  font-size: var(--type-label-size);
-  font-weight: var(--type-label-weight);
-  line-height: var(--type-label-line-height);
+  composes: eyebrow from '../../styles/text.module.css';
+  color: var(--color-text-secondary);
 }
 
 .title {

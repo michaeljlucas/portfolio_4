@@ -1,0 +1,11 @@
+/* Text styles that several components share. The component chooses the color. */
+
+/* The small capitals above a heading or a value. Written normally in the data: CSS makes the capitals. */
+.eyebrow {
+  font-family: var(--type-eyebrow-family);
+  font-size: var(--type-eyebrow-size);
+  font-weight: var(--type-eyebrow-weight);
+  line-height: var(--type-eyebrow-line-height);
+  letter-spacing: var(--type-eyebrow-tracking);
+  text-transform: uppercase;
+}

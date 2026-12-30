@@ -28,7 +28,11 @@ export function CaseStudy({ project }: { project: Project }) {
       <SectionBar sections={project.sections} title={title} story={story} />
 
       {/* tabIndex -1 lets the bar move the keyboard here, without adding a Tab stop */}
-      <header id={INTRO_ID} className={styles.intro} tabIndex={-1}>
+      <header
+        id={INTRO_ID}
+        className={`${styles.intro} ${project.hero ? styles.overPicture : ''}`}
+        tabIndex={-1}
+      >
         <ButtonLink to="/">Back to projects</ButtonLink>
 
         <div className={styles.heading}>
@@ -39,7 +43,7 @@ export function CaseStudy({ project }: { project: Project }) {
         </div>
 
         <Facts facts={facts} />
-        {project.hero && <Picture image={project.hero} eager />}
+        {project.hero && <Picture image={project.hero} intro />}
 
         {project.summary ? (
           <dl className={styles.summary}>

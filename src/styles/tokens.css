@@ -80,6 +80,7 @@
   --font-serif: "EB Garamond", Georgia, serif;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
+  --font-weight-semibold: 600;
   --font-size-12: 12px;
   --font-size-14: 14px;
   --font-size-16: 16px;
@@ -104,6 +105,8 @@
   --line-height-68: 68px;
   --line-height-96: 96px;
 
+  --tracking-wide-2: 1px;
+  --tracking-wide-1: 0.2px;
   --tracking-none: 0px;
   --tracking-tight-1: -0.25px;
   --tracking-tight-2: -0.5px;
@@ -269,28 +272,28 @@
   --size-avatar: var(--size-36);
 
   --type-display-family: var(--font-sans);
-  --type-display-weight: var(--font-weight-regular);
-  --type-display-size: var(--font-size-96);
-  --type-display-line-height: var(--line-height-96);
-  --type-display-tracking: var(--tracking-tight-5);
+  --type-display-weight: var(--font-weight-semibold);
+  --type-display-size: var(--font-size-64);
+  --type-display-line-height: var(--line-height-68);
+  --type-display-tracking: var(--tracking-tight-4);
 
   --type-h1-family: var(--font-sans);
-  --type-h1-weight: var(--font-weight-regular);
-  --type-h1-size: var(--font-size-64);
-  --type-h1-line-height: var(--line-height-68);
-  --type-h1-tracking: var(--tracking-tight-4);
+  --type-h1-weight: var(--font-weight-semibold);
+  --type-h1-size: var(--font-size-40);
+  --type-h1-line-height: var(--line-height-44);
+  --type-h1-tracking: var(--tracking-tight-3);
 
   --type-h2-family: var(--font-sans);
-  --type-h2-weight: var(--font-weight-regular);
-  --type-h2-size: var(--font-size-40);
-  --type-h2-line-height: var(--line-height-44);
-  --type-h2-tracking: var(--tracking-tight-3);
+  --type-h2-weight: var(--font-weight-semibold);
+  --type-h2-size: var(--font-size-28);
+  --type-h2-line-height: var(--line-height-36);
+  --type-h2-tracking: var(--tracking-tight-2);
 
   --type-h3-family: var(--font-sans);
   --type-h3-weight: var(--font-weight-regular);
-  --type-h3-size: var(--font-size-28);
-  --type-h3-line-height: var(--line-height-36);
-  --type-h3-tracking: var(--tracking-tight-2);
+  --type-h3-size: var(--font-size-20);
+  --type-h3-line-height: var(--line-height-28);
+  --type-h3-tracking: var(--tracking-none);
 
   --type-title-family: var(--font-serif);
   --type-title-weight: var(--font-weight-medium);
@@ -300,20 +303,26 @@
 
   --type-body-lg-family: var(--font-sans);
   --type-body-lg-weight: var(--font-weight-regular);
-  --type-body-lg-size: var(--font-size-18);
+  --type-body-lg-size: var(--font-size-16);
   --type-body-lg-line-height: var(--line-height-28);
-  --type-body-lg-tracking: var(--tracking-none);
+  --type-body-lg-tracking: var(--tracking-wide-1);
   --type-body-family: var(--font-sans);
   --type-body-weight: var(--font-weight-regular);
-  --type-body-size: var(--font-size-16);
+  --type-body-size: var(--font-size-14);
   --type-body-line-height: var(--line-height-24);
-  --type-body-tracking: var(--tracking-none);
+  --type-body-tracking: var(--tracking-wide-1);
 
   --type-label-family: var(--font-sans);
   --type-label-weight: var(--font-weight-medium);
   --type-label-size: var(--font-size-14);
   --type-label-line-height: var(--line-height-20);
   --type-label-tracking: var(--tracking-none);
+
+  --type-eyebrow-family: var(--font-sans);
+  --type-eyebrow-weight: var(--font-weight-semibold);
+  --type-eyebrow-size: var(--font-size-12);
+  --type-eyebrow-line-height: var(--line-height-16);
+  --type-eyebrow-tracking: var(--tracking-wide-2);
 
   --type-caption-family: var(--font-sans);
   --type-caption-weight: var(--font-weight-regular);
@@ -337,21 +346,21 @@
 
     --size-control-sm: var(--size-44);
 
-    --type-display-size: var(--font-size-56);
-    --type-display-line-height: var(--line-height-56);
-    --type-display-tracking: var(--tracking-tight-4);
+    --type-display-size: var(--font-size-40);
+    --type-display-line-height: var(--line-height-44);
+    --type-display-tracking: var(--tracking-tight-3);
 
-    --type-h1-size: var(--font-size-40);
-    --type-h1-line-height: var(--line-height-44);
-    --type-h1-tracking: var(--tracking-tight-3);
+    --type-h1-size: var(--font-size-32);
+    --type-h1-line-height: var(--line-height-36);
+    --type-h1-tracking: var(--tracking-tight-2);
 
-    --type-h2-size: var(--font-size-32);
-    --type-h2-line-height: var(--line-height-36);
-    --type-h2-tracking: var(--tracking-tight-2);
+    --type-h2-size: var(--font-size-24);
+    --type-h2-line-height: var(--line-height-32);
+    --type-h2-tracking: var(--tracking-tight-1);
 
-    --type-h3-size: var(--font-size-24);
-    --type-h3-line-height: var(--line-height-32);
-    --type-h3-tracking: var(--tracking-tight-1);
+    --type-h3-size: var(--font-size-18);
+    --type-h3-line-height: var(--line-height-28);
+    --type-h3-tracking: var(--tracking-none);
   }
 }
 

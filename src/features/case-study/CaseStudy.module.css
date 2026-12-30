@@ -99,6 +99,8 @@
        is 6px, and there is no token between 4 and 8. */
     --bar-top: calc(var(--sidebar-top) - var(--space-md) + var(--space-sm) - 2px);
     padding-top: var(--space-md);
+    /* The page's end can scroll clear of the button at the bottom */
+    padding-bottom: calc(var(--size-control-md) + var(--space-md));
   }
 
   .intro {
@@ -107,6 +109,47 @@
 
   .heading {
     gap: var(--space-sm);
+  }
+
+  /* "Back to projects" stays at the bottom of the screen, where the home page has "View case
+     study". The same place and shape, in the navigation's glass. */
+  .intro > a {
+    position: fixed;
+    z-index: 1;
+    right: var(--space-md);
+    bottom: var(--space-md);
+    left: var(--space-md);
+    justify-content: center;
+    border-color: var(--color-glass-border);
+    border-radius: var(--radius-card);
+    background: var(--color-glass-surface);
+    box-shadow: 0 12px 40px var(--color-shadow-float);
+  }
+
+  /* See .smoothCorners in surfaces.module.css */
+  @supports (corner-shape: superellipse(2.13)) {
+    .intro > a {
+      border-radius: calc(var(--radius-card) * 2);
+      corner-shape: superellipse(2.13);
+    }
+  }
+
+  /* The title lies over the intro picture. The picture itself is in Picture.module.css. */
+  .overPicture {
+    --intro-height: min(125vw, 75svh);
+    position: relative;
+  }
+
+  .overPicture .heading {
+    /* From below the navigation to the picture's bottom edge, with the words at the bottom */
+    min-height: calc(var(--intro-height) - var(--sidebar-top) - var(--space-md));
+    align-content: end;
+    padding-bottom: var(--space-xl);
+    color: var(--color-text-on-accent);
+  }
+
+  .overPicture .description {
+    color: inherit;
   }
 
   .summary {

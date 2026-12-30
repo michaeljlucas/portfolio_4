@@ -8,7 +8,7 @@
 .image,
 .empty {
   composes: smoothCorners from '../../styles/surfaces.module.css';
-  --corner: var(--radius-feature);
+  --corner: var(--radius-media);
   width: 100%;
   background: var(--color-bg-card);
 }
@@ -17,6 +17,11 @@
   display: block;
   /* The width and height in the HTML give the shape, so nothing jumps while it loads */
   height: auto;
+}
+
+/* Text-like by default, which can leave a gap under the img inside it */
+.sources {
+  display: block;
 }
 
 .empty {
@@ -34,6 +39,67 @@
 @media (max-width: 640px) {
   .image,
   .empty {
-    --corner: var(--radius-panel);
+    --corner: var(--radius-inset);
+  }
+
+  /* At the very top of the screen, from one edge to the other. It lies behind the navigation
+     and the title: see .overPicture in CaseStudy, which also sets the height. */
+  .intro {
+    position: absolute;
+    z-index: -1;
+    top: calc((var(--sidebar-top) + var(--space-md)) * -1);
+    left: calc(var(--page-margin) * -1);
+    width: calc(100% + var(--page-margin) * 2);
+  }
+
+  .intro .sources {
+    position: relative;
+    height: var(--intro-height);
+    /* Cuts off the picture as it drifts. Not "hidden": that would count as something that
+       scrolls, and the drift below would follow it instead of the page. */
+    overflow: clip;
+  }
+
+  .intro .image {
+    --corner: 0px;
+    height: 100%;
+    /* Taller than the picture is, so its sides are cut off */
+    object-fit: cover;
+  }
+
+  /* Darkens the picture so white text is easy to read on any of them. Two layers:
+     one over all of it, and one that comes in behind the title. */
+  .intro .sources::after {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(transparent 35%, var(--color-bg-scrim) 80%),
+      color-mix(in srgb, var(--color-bg-scrim) 55%, transparent);
+    content: '';
+  }
+
+  /* Parallax: while the page scrolls up, the picture slides down inside its frame, so it seems
+     farther away than the title. The scroll position plays the animation, instead of time.
+     Browsers that don't know this yet show the picture standing still. */
+  @supports (animation-timeline: scroll()) {
+    .intro .image {
+      /* How far it lags behind: 0% moves with the page, 100% stands still */
+      --drift: 40%;
+      animation: drift linear both;
+      animation-timeline: scroll();
+      /* From the top of the page until the picture has scrolled away */
+      animation-range: 0px var(--intro-height);
+    }
+  }
+
+  /* The project's title says the same */
+  .intro .caption {
+    display: none;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateY(var(--drift));
   }
 }
