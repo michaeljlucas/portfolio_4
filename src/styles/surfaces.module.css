@@ -43,5 +43,5 @@
   /* See-through. High contrast mode draws it, so the button keeps an edge there. */
   border: var(--stroke-default) solid transparent;
   background: var(--color-glass-item-active);
-  backdrop-filter: blur(18px) saturate(1.7) brightness(0.6);
+  backdrop-filter: blur(18px) saturate(1.7) brightness(var(--glass-brightness));
 }

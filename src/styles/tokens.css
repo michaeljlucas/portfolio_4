@@ -26,6 +26,7 @@
   --purple-500: #6054e1;
   --purple-600: #5146c8;
   --purple-700: #4a3fbf;
+  --purple-950: #1b183f;
 
   --pastel-mint: #cfe8da;
   --pastel-sky: #cbe6f1;
@@ -35,6 +36,8 @@
 
   --alpha-black-5: rgb(0 0 0 / 5%);
   --alpha-black-10: rgb(0 0 0 / 10%);
+  --alpha-black-16: rgb(0 0 0 / 16%);
+  --alpha-white-86: rgb(255 255 255 / 86%);
   --alpha-white-6: rgb(255 255 255 / 6%);
   --alpha-white-12: rgb(255 255 255 / 12%);
   --alpha-gray-12: rgb(187 187 187 / 12%);
@@ -133,6 +136,7 @@
   --color-bg-pressed: var(--alpha-white-12);
   --color-bg-inverse: var(--neutral-0);
   --color-bg-accent: var(--purple-500);
+  --color-bg-main-button: var(--purple-950);
   --color-bg-glass: var(--alpha-gray-12);
   --color-bg-scrim: var(--alpha-scrim-67);
 
@@ -157,6 +161,7 @@
   --color-border-focus: var(--purple-400);
 
   --color-shadow-ambient: var(--alpha-black-10);
+  --color-shadow-float: var(--alpha-black-30);
 
   --color-glass-surface: var(--alpha-ink-77);
   --color-glass-border: var(--alpha-white-12);
@@ -174,10 +179,10 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  --color-bg-page: var(--neutral-0);
-  --color-bg-card: var(--neutral-100);
-  --color-bg-panel: var(--neutral-50);
-  --color-bg-panel-inset: var(--neutral-0);
+  --color-bg-page: var(--neutral-100);
+  --color-bg-card: var(--neutral-0);
+  --color-bg-panel: var(--neutral-0);
+  --color-bg-panel-inset: var(--neutral-100);
   --color-bg-subtle: var(--neutral-200);
   --color-bg-selected: var(--neutral-0);
   --color-bg-selected-inset: var(--neutral-100);
@@ -185,6 +190,7 @@
   --color-bg-pressed: var(--alpha-black-10);
   --color-bg-inverse: var(--neutral-900);
   --color-bg-accent: var(--purple-500);
+  --color-bg-main-button: var(--purple-500);
   --color-bg-glass: var(--alpha-gray-12);
   --color-bg-scrim: var(--alpha-scrim-67);
 
@@ -209,13 +215,14 @@
   --color-border-focus: var(--purple-600);
 
   --color-shadow-ambient: var(--alpha-black-5);
+  --color-shadow-float: var(--alpha-black-10);
 
-  --color-glass-surface: var(--alpha-white-60);
+  --color-glass-surface: var(--alpha-white-86);
   --color-glass-border: var(--alpha-black-10);
   --color-glass-highlight: var(--alpha-white-60);
   --color-glass-item: var(--alpha-black-5);
-  --color-glass-item-hover: var(--alpha-black-10);
-  --color-glass-item-active: var(--alpha-white-60);
+  --color-glass-item-hover: var(--alpha-black-16);
+  --color-glass-item-active: var(--alpha-black-10);
   --color-glass-item-border: var(--alpha-black-5);
   --color-glass-item-active-border: var(--alpha-black-10);
   --color-glass-well: var(--alpha-black-5);
@@ -349,6 +356,13 @@
   --project-tint: var(--neutral-50);
   --project-on-tint: var(--neutral-900);
   --project-on-tint-muted: var(--neutral-700);
+  /* Marks where you are, in the pills and the section names */
+  --color-marker-current: var(--project-tint);
+}
+
+/* On a light page a pastel is too pale to see */
+[data-theme='light'] [data-project] {
+  --color-marker-current: var(--neutral-900);
 }
 
 [data-project='create-3'] {

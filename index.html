@@ -8,6 +8,17 @@
       name="description"
       content="Portfolio of Michael Lucas, a designer and front-end developer."
     />
+    <!-- Light or dark, before anything is drawn. Light, unless the visitor has chosen dark.
+         See src/hooks/useTheme.ts. -->
+    <script>
+      {
+        let theme
+        try {
+          theme = localStorage.getItem('theme')
+        } catch {}
+        document.documentElement.dataset.theme = theme ?? 'light'
+      }
+    </script>
     <!-- Fetches the font right away, instead of after the CSS has asked for it -->
     <link
       rel="preload"

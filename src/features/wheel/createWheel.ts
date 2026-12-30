@@ -96,6 +96,7 @@ export function createWheel(options: WheelOptions) {
     pullBack: uniform('pullBack'),
     bend: uniform('bend'),
     brightness: uniform('brightness'),
+    paper: uniform('paper'),
     spill: uniform('spill'),
     opacity: uniform('opacity'),
   }
@@ -170,6 +171,8 @@ export function createWheel(options: WheelOptions) {
   /** Where the finger has been lately, and when. Its speed comes from these. */
   let trail: { y: number; time: number }[] = []
   let paused = false
+  /** The page's color, as red, green and blue from 0 to 1 */
+  let paper = readPaper()
   /** When a card last moved or got a new picture. The glow needs a moment to catch up. */
   let lastChange = 0
 
@@ -179,6 +182,12 @@ export function createWheel(options: WheelOptions) {
   let wanted: number | null = null
   /** The project whose case study is on the page now. It changes only while out of sight. */
   let study: number | null = null
+
+  /** The CSS gives the canvas the page's color as its text color, so ask the browser for that */
+  function readPaper() {
+    const numbers = getComputedStyle(canvas).color.match(/[\d.]+/g) ?? []
+    return [0, 1, 2].map((index) => Number(numbers[index] ?? 0) / 255)
+  }
 
   /** How many cards from the front a card is. Below 0 is above it. */
   function offsetOf(index: number) {
@@ -233,12 +242,14 @@ export function createWheel(options: WheelOptions) {
     const flight = flyEase(openness)
     const x = (wheelCenter.x + (restCenter.x - wheelCenter.x) * flatness) * (1 - flight)
     const y = (wheelCenter.y + (restCenter.y - wheelCenter.y) * flatness) * (1 - flight)
-    glow.draw({ view, card, center: { x, y }, flatness, flight })
+    const lightPage = paper[1] > 0.5
+    glow.draw({ view, card, center: { x, y }, flatness, flight, lightPage })
     // Behind an open case study there is only the light
     if (openness === 1) return
 
     gl.useProgram(program)
     gl.uniform2f(uniforms.center, x, y)
+    gl.uniform3f(uniforms.paper, paper[0], paper[1], paper[2])
 
     // Everything here grows with the bend, so at rest there is no tilt at all
     const phone = isPhone()
@@ -625,6 +636,13 @@ export function createWheel(options: WheelOptions) {
   })
   if (glass) glassObserver.observe(glass)
 
+  /** Light and dark have different page colors. Draws at once, so nothing shows the old one. */
+  function updateColors() {
+    paper = readPaper()
+    draw()
+    wake()
+  }
+
   function setPaused(value: boolean) {
     paused = value
     wake()
@@ -643,5 +661,5 @@ export function createWheel(options: WheelOptions) {
     gl.deleteProgram(program)
   }
 
-  return { goTo, setOpen, setPaused, stop }
+  return { goTo, setOpen, setPaused, updateColors, stop }
 }

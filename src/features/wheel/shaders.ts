@@ -75,7 +75,8 @@ uniform sampler2D image;
 uniform vec2 cardSize;    // in px
 uniform float cornerReach; // how far along each edge the corner's curve starts, in px
 uniform float bend;       // 0 is flat, 1 is the full wheel
-uniform float brightness; // 0 is black, 1 is normal
+uniform float brightness; // 0 is the page's color, 1 is normal
+uniform vec3 paper;       // the page's color. Dim things fade into it: black, or light gray.
 uniform float opacity;    // 0 is see-through, 1 is solid
 uniform float viewerDistance;
 // How much wider and taller than the card this copy is. 0 for a normal card.
@@ -116,9 +117,14 @@ vec4 spilledLight() {
   if (away < 0.0) discard;
   // Level 6 is the picture halved in size six times: 15 x 13
   vec3 light = textureLod(image, vec2(min(away, 0.9), onCard.y), 6.0).rgb;
+  if (paper.g > 0.5) {
+    // On a light page a dark video would only look like dirt, so keep a pale tint of its color
+    float brightest = max(light.r, max(light.g, light.b));
+    light = mix(vec3(1.0), light / max(brightest, 0.001), 0.34);
+  }
   float ends = smoothstep(0.0, 0.22, imagePoint.y) * smoothstep(1.0, 0.78, imagePoint.y);
   float fade = 1.0 - smoothstep(0.25, 0.69, away);
-  return vec4(light * brightness, 1.0) * 0.95 * ends * fade * opacity;
+  return vec4(mix(paper, light, brightness), 1.0) * 0.95 * ends * fade * opacity;
 }
 
 void main() {
@@ -143,18 +149,19 @@ void main() {
   float towardViewer = dot(surface, toViewer);
 
   if (towardViewer < 0.0) {
-    // The back of a card: mostly gray, and dark
+    // The back of a card: mostly gray, and faint. On a light page it needs to be less faint.
     float gray = dot(picture, vec3(0.3, 0.6, 0.1));
-    picture = mix(vec3(gray), picture, 0.45) * 0.2 * (0.5 - 0.5 * towardViewer);
+    float strength = mix(0.2, 0.55, paper.g) * (0.5 - 0.5 * towardViewer);
+    picture = mix(paper, mix(vec3(gray), picture, 0.45), strength);
   } else {
     // The front: brighter where it faces the light, with a soft shine
     float light = 0.3 + 0.75 * max(dot(surface, normalize(LIGHT)), 0.0);
     vec3 halfway = normalize(toViewer + normalize(SHINE));
     float shine = 0.16 * pow(max(dot(surface, halfway), 0.0), 40.0);
     // At rest the picture shows exactly as it is
-    picture = mix(picture, picture * light + shine, bend);
+    picture = mix(picture, mix(paper, picture, light) + shine, bend);
   }
 
   // The color is already multiplied by the cover, which is how browsers blend a canvas
-  color = vec4(picture * brightness, 1.0) * cover * opacity;
+  color = vec4(mix(paper, picture, brightness), 1.0) * cover * opacity;
 }`

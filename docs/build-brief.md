@@ -9,7 +9,7 @@ What to build, in what order, and how to know each piece works.
 
 | Path | What it is |
 |---|---|
-| `src/styles/tokens.css` | Every Figma variable as CSS. Dark is the default theme |
+| `src/styles/tokens.css` | Every Figma variable as CSS, for light and dark |
 | `src/config/wheel.ts` | Your tuned slider numbers |
 | `src/data/projects.ts` | Six projects: text, videos and images |
 | `src/assets/icons/` | Five thin-line icons |
@@ -18,7 +18,7 @@ What to build, in what order, and how to know each piece works.
 
 ## Settled decisions
 
-1. **Dark only at launch.** Light values are in the tokens file for later.
+1. **Light by default, with a dark mode.** The switch is in the sidebar, and in the menu on phones. A visitor's choice is remembered.
 2. **The site works without the wheel.** Build a plain list of cards first, then put the wheel on top. People without WebGL, or with motion turned off, get the plain version.
 3. **Text is real text.** The wheel draws only the videos. Titles, buttons and links are normal HTML.
 4. **The wheel's maths and drawing stay outside React.** React says "here are the projects, here are the settings". A plain TypeScript module does the frame-by-frame work. Putting 60 updates a second through React state would be slow.

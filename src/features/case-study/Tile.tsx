@@ -6,7 +6,7 @@ type TileProps = {
   /**
    * dark: the normal one.
    * project: the project's pastel, for the result that matters most.
-   * white: a second highlight. Use at most one light tile in a group.
+   * white: a second highlight. In light mode it is black. Use at most one light tile in a group.
    */
   tone?: 'dark' | 'project' | 'white'
   /** small: for a word or two. large: for one tile that fills the row. */

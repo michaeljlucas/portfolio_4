@@ -23,11 +23,15 @@
     width: auto;
   }
 
-  /* An invisible copy of the longer label. It holds the width when the word changes. */
-  .label::after {
+  .button.compact {
+    width: var(--size-control-md);
+  }
+
+  /* An invisible copy of the longest label. It holds the width when the word changes. */
+  .label[data-longest]::after {
     display: block;
     height: 0;
     visibility: hidden;
-    content: 'Pause motion';
+    content: attr(data-longest);
   }
 }

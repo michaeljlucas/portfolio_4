@@ -19,8 +19,17 @@
   --sidebar-top: 0px;
   /* How long a color takes to change on hover */
   --hover-duration: 150ms;
+  /* How bright glass leaves what is behind it. 1 changes nothing. Darker keeps text readable. */
+  --glass-brightness: 0.6;
+  --section-glass-brightness: 0.4;
   /* The sidebar opening: starts fast, then eases to a stop */
   --slide: 460ms cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+
+/* White glass is bright enough by itself */
+[data-theme='light'] {
+  --glass-brightness: 1;
+  --section-glass-brightness: 1;
 }
 
 /* On phones the sidebar is a bar across the top */
@@ -75,6 +84,12 @@ textarea {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Switching between light and dark: the old page fades into the new one */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
 }
 
 /* For people who ask their device for less motion */

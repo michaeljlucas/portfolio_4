@@ -3,18 +3,21 @@ import { NavLink as RouterLink } from 'react-router'
 import { sidebar } from '../config/sidebar'
 import { links } from '../data/links'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import type { Theme } from '../hooks/useTheme'
 import { NavLink } from './NavLink'
-import { PauseButton } from './PauseButton'
+import { SettingButton } from './SettingButton'
 import reveal from '../styles/reveal.module.css'
 import styles from './Sidebar.module.css'
 
 type SidebarProps = {
   paused: boolean
   onPausedChange: (paused: boolean) => void
+  theme: Theme
+  onThemeChange: (theme: Theme) => void
 }
 
 /** A column that widens on hover. On phones: a bar across the top, with a menu that drops down. */
-export function Sidebar({ paused, onPausedChange }: SidebarProps) {
+export function Sidebar({ paused, onPausedChange, theme, onThemeChange }: SidebarProps) {
   const [open, setOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   // Same width as the media query in Sidebar.module.css
@@ -85,7 +88,7 @@ export function Sidebar({ paused, onPausedChange }: SidebarProps) {
           }
         }}
         onClick={(event) => {
-          // Following a link closes the menu. The pause button leaves it open.
+          // Following a link closes the menu. The settings leave it open.
           if ((event.target as Element).closest('a')) setMenuOpen(false)
         }}
         onKeyDown={(event) => {
@@ -145,8 +148,21 @@ export function Sidebar({ paused, onPausedChange }: SidebarProps) {
                   />
                 </li>
               ))}
-            <li className={`${styles.item} ${styles.setting}`}>
-              <PauseButton paused={paused} onPausedChange={onPausedChange} compact={compact} />
+            <li className={`${styles.item} ${styles.settings}`}>
+              <SettingButton
+                icon={paused ? 'play' : 'pause'}
+                label={paused ? 'Play motion' : 'Pause motion'}
+                longestLabel="Pause motion"
+                compact={compact}
+                onPress={() => onPausedChange(!paused)}
+              />
+              {/* The icon shows what you switch to */}
+              <SettingButton
+                icon={theme === 'dark' ? 'sun' : 'moon'}
+                label={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                compact={compact || phone}
+                onPress={() => onThemeChange(theme === 'dark' ? 'light' : 'dark')}
+              />
             </li>
           </ul>
         </div>

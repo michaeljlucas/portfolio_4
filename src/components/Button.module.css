@@ -38,7 +38,7 @@
 /*
   The glow: a purple light that circles the edge. It is two layers behind the label.
     ::before  the light, blurred, so it spills out around the button
-    ::after   the same light, sharp, with a dark middle on top. Only a thin edge shows.
+    ::after   the same light, sharp, with a solid middle on top. Only a thin edge shows.
 */
 
 /* Tells the browser --turn is an angle. Without this it can't move smoothly from 0 to 360. */
@@ -52,14 +52,16 @@
   composes: base;
   composes: pill from '../styles/surfaces.module.css';
   --edge: var(--stroke-focus);
+  /* The same in light and dark. Between purple and white there is a softer purple. */
+  --soft: color-mix(in srgb, var(--color-bg-accent) 72%, var(--color-text-on-accent));
   --light: conic-gradient(
     from var(--turn),
     var(--color-bg-accent),
-    var(--color-text-accent) 20%,
-    var(--color-text-primary) 25%,
-    var(--color-text-accent) 30%,
+    var(--soft) 20%,
+    var(--color-text-on-accent) 25%,
+    var(--soft) 30%,
     var(--color-bg-accent) 50%,
-    var(--color-text-accent) 75%,
+    var(--soft) 75%,
     var(--color-bg-accent)
   );
   position: relative;
@@ -68,6 +70,7 @@
   /* The layers do the drawing, so the button itself is see-through */
   border: var(--stroke-default) solid transparent;
   background: none;
+  color: var(--color-text-on-accent);
   animation: turn 6s linear infinite;
 }
 
@@ -89,7 +92,7 @@
 }
 
 .glow::after {
-  --middle: color-mix(in srgb, var(--color-bg-accent) 28%, var(--color-bg-page));
+  --middle: var(--color-bg-main-button);
   border: var(--edge) solid transparent;
   /* The first background stops at the border. The second runs under it, and is the edge. */
   background:
@@ -110,7 +113,7 @@
   }
 }
 
-/* The light is purple, so a purple ring would get lost. White, and outside the edge. */
+/* The light is purple, so a purple ring would get lost. This one contrasts with the page. */
 .glow:focus-visible {
   outline-color: var(--color-text-primary);
   outline-offset: var(--space-xs);

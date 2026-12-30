@@ -17,10 +17,10 @@
   flex-direction: column;
   gap: var(--space-sm);
   padding: var(--around);
-  box-shadow: 0 12px 40px var(--color-shadow-ambient);
+  box-shadow: 0 12px 40px var(--color-shadow-float);
 }
 
-/* The links take the rest of the height, so the pause button can sit at the bottom */
+/* The links take the rest of the height, so the settings can sit at the bottom */
 .drop {
   flex: 1;
 }
@@ -35,7 +35,10 @@
   list-style: none;
 }
 
-.setting {
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
   margin-top: auto;
 }
 
@@ -234,8 +237,8 @@
     --place: 3;
   }
 
-  .setting {
-    display: flex;
+  .settings {
+    flex-direction: row;
     margin-top: var(--space-sm);
     padding-top: var(--space-lg);
     border-top: var(--stroke-default) solid var(--color-glass-border);

@@ -50,13 +50,18 @@
   composes: pill from '../../styles/surfaces.module.css';
   margin-top: var(--space-sm);
   background: var(--project-on-tint);
+}
+
+/* The shared button file sets a color too, and may load after this one. Naming the card
+   as well makes this rule stronger, so it wins either way. */
+.card .button {
   color: var(--project-tint);
 }
 
 /* Anywhere on the card lights up the button, because the whole card is the link */
 @media (hover: hover) {
   .card:hover .button {
-    background: var(--color-bg-page);
+    background: color-mix(in srgb, var(--project-on-tint) 82%, var(--project-tint));
   }
 }
 

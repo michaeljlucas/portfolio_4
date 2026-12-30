@@ -16,7 +16,7 @@
     padding-top: var(--section-top);
     background: var(--color-glass-surface);
     /* Dimmed, so the section's name stays readable over a white picture */
-    backdrop-filter: blur(26px) saturate(1.7) brightness(0.4);
+    backdrop-filter: blur(26px) saturate(1.7) brightness(var(--section-glass-brightness));
     /* A mask shows the glass where it is black and hides it where it is transparent.
        For a solid bottom edge, delete this line and set --fade to 0px. */
     mask-image: linear-gradient(to top, transparent, black var(--fade));

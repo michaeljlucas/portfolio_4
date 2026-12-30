@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ProjectInfo } from '../../components/ProjectInfo'
 import { readyProjects } from '../../data/projects'
+import type { Theme } from '../../hooks/useTheme'
 import { CaseStudy } from '../case-study/CaseStudy'
 import { smoothScroll } from '../case-study/smoothScroll'
 import { createWheel } from './createWheel'
@@ -10,6 +11,7 @@ import styles from './ProjectWheel.module.css'
 
 type ProjectWheelProps = {
   paused: boolean
+  theme: Theme
   /** Which project's case study is open, or null for the wheel */
   openIndex: number | null
   /** Called if this browser can't draw the wheel */
@@ -20,7 +22,7 @@ type ProjectWheelProps = {
  * The wheel and everything around it. createWheel draws and moves the cards, and only
  * tells React when a different card comes to the front, or the wheel starts or stops.
  */
-export function ProjectWheel({ paused, openIndex, onFail }: ProjectWheelProps) {
+export function ProjectWheel({ paused, theme, openIndex, onFail }: ProjectWheelProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const area = useRef<HTMLDivElement>(null)
   const cardSpace = useRef<HTMLDivElement>(null)
@@ -79,6 +81,11 @@ export function ProjectWheel({ paused, openIndex, onFail }: ProjectWheelProps) {
   useEffect(() => {
     wheel.current?.setPaused(paused)
   }, [paused])
+
+  // The wheel paints with the page's color, and has to look it up again when that changes
+  useEffect(() => {
+    wheel.current?.updateColors()
+  }, [theme])
 
   useEffect(() => {
     wheel.current?.setOpen(openIndex)

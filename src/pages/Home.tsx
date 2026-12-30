@@ -14,8 +14,8 @@ import styles from './Home.module.css'
  * addresses, so the wheel is still there when a case study closes.
  */
 export function Home() {
-  // The pause button is in the sidebar, so App keeps track of it
-  const { paused } = useOutletContext<PageContext>()
+  // The buttons for these are in the sidebar, so App keeps track of them
+  const { paused, theme } = useOutletContext<PageContext>()
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [wheelFailed, setWheelFailed] = useState(false)
 
@@ -58,6 +58,7 @@ export function Home() {
       ) : (
         <ProjectWheel
           paused={paused}
+          theme={theme}
           openIndex={open ? index : null}
           onFail={() => setWheelFailed(true)}
         />

@@ -28,6 +28,7 @@ export type GlowScene = {
   flatness: number
   /** 0 is the wheel, 1 is an open case study */
   flight: number
+  lightPage: boolean
 }
 
 /** A texture we can draw into */
@@ -100,6 +101,7 @@ export function createGlow(gl: WebGL2RenderingContext) {
   const finishUniforms = {
     canvasSize: gl.getUniformLocation(finish, 'canvasSize'),
     sharpness: gl.getUniformLocation(finish, 'sharpness'),
+    lightPage: gl.getUniformLocation(finish, 'lightPage'),
   }
 
   /** One triangle, big enough to cover everything */
@@ -129,7 +131,7 @@ export function createGlow(gl: WebGL2RenderingContext) {
   }
 
   /** Passes 2 and 3. Paints the light onto the screen, so call it before drawing the cards. */
-  function draw({ view, card, center, flatness, flight }: GlowScene) {
+  function draw({ view, card, center, flatness, flight, lightPage }: GlowScene) {
     gl.disable(gl.DEPTH_TEST)
 
     soft.resize(
@@ -155,6 +157,7 @@ export function createGlow(gl: WebGL2RenderingContext) {
     gl.bindTexture(gl.TEXTURE_2D, soft.texture)
     gl.uniform2f(finishUniforms.canvasSize, width, height)
     gl.uniform1f(finishUniforms.sharpness, width / view.width)
+    gl.uniform1i(finishUniforms.lightPage, lightPage ? 1 : 0)
     fill()
 
     gl.enable(gl.DEPTH_TEST)

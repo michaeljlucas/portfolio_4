@@ -48,7 +48,7 @@
 
 .pill[aria-current]::after {
   height: 36px;
-  background: var(--project-tint);
+  background: var(--color-marker-current);
 }
 
 .pill:focus-visible {
@@ -71,9 +71,9 @@
   .pill::after {
     width: 4px;
     height: 10px;
-    background: var(--color-text-primary);
-    /* Keeps them visible over a light video */
-    box-shadow: 0 0 6px rgb(0 0 0 / 60%);
+    /* White in light mode too, because they lie over a video. The shadow helps on pale ones. */
+    background: var(--color-text-on-accent);
+    box-shadow: 0 0 6px var(--color-bg-scrim);
     opacity: 0.6;
   }
 

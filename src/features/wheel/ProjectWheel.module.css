@@ -1,5 +1,7 @@
 /* The canvas is see-through, so the page background shows around the cards */
 .canvas {
+  /* Nothing here is text. This is how createWheel finds out the page's color. */
+  color: var(--color-bg-page);
   position: fixed;
   inset: 0;
   width: 100%;

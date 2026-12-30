@@ -76,6 +76,7 @@ precision highp float;
 uniform sampler2D soft;
 uniform vec2 canvasSize; // in canvas pixels
 uniform float sharpness; // canvas pixels for each px on the page
+uniform bool lightPage;
 out vec4 color;
 
 /** A number from 0 to 1 that looks random, but is always the same for the same place */
@@ -87,8 +88,20 @@ float random(vec2 place) {
 
 void main() {
   vec3 light = texture(soft, gl_FragCoord.xy / canvasSize).rgb;
-  // The grain hides the faint bands that smooth, dark colors get on a screen
+  // The grain hides the faint bands that smooth colors get on a screen
   float grain = random(floor(gl_FragCoord.xy / max(1.0, sharpness * 0.75))) - 0.5;
+  float brightest = max(light.r, max(light.g, light.b));
+
+  if (lightPage) {
+    // You can't add light to a page that is already bright, so tint it instead: keep only
+    // which color the light is, mix that with white, and make it as solid as the light was strong
+    vec3 hue = light / max(brightest, 0.001);
+    float solid = clamp(brightest * 2.4, 0.0, 0.9);
+    vec3 tint = mix(vec3(1.0), hue, 0.34) + grain * 0.02;
+    color = vec4(min(tint, 1.0) * solid, solid);
+    return;
+  }
+
   light = max(light * (1.0 + grain * 0.16) + grain * 0.008, 0.0);
   // Only as solid as it is bright, so the page's own color shows where there is no light
   color = vec4(light, max(light.r, max(light.g, light.b)));
