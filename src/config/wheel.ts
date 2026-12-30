@@ -119,6 +119,8 @@ export const wheel = {
   neighborFade: [0, 0.42],
   cardFade: [0.32, 0.8],
   studyFade: [0.66, 1],
+  /** How closely a case study follows the mouse wheel. Lower glides for longer. */
+  studyScrollSpeed: 7,
   /** How much the light dims behind an open case study, and how much it grows, 0 to 1 */
   openGlowDim: 0.6,
   openGlowGrow: 0.5,

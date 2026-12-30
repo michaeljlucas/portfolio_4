@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { ProjectInfo } from '../../components/ProjectInfo'
 import { readyProjects } from '../../data/projects'
 import { CaseStudy } from '../case-study/CaseStudy'
+import { smoothScroll } from '../case-study/smoothScroll'
 import { createWheel } from './createWheel'
 import { ProjectPills } from './ProjectPills'
 import styles from './ProjectWheel.module.css'
@@ -82,6 +83,11 @@ export function ProjectWheel({ paused, openIndex, onFail }: ProjectWheelProps) {
   useEffect(() => {
     wheel.current?.setOpen(openIndex)
   }, [openIndex])
+
+  // Each case study is a new page, so it starts again when the study changes
+  useEffect(() => {
+    if (studyPage.current) return smoothScroll(studyPage.current)
+  }, [study])
 
   const open = openIndex !== null
 
