@@ -16,6 +16,7 @@ uniform float pullBack;   // how far the wheel moves away, in px
 uniform float viewerDistance;
 uniform vec2 viewSize;    // in px
 uniform vec2 center;      // where the front card goes, from the middle of the view, in px
+uniform float blur;       // how far out of focus the card is, in px. 0 is sharp.
 out vec2 imagePoint;      // which part of the picture belongs here, 0 to 1
 out vec3 place;           // where this point is in space
 out vec3 facing;          // which way the surface points here
@@ -28,13 +29,15 @@ vec2 turn(vec2 point, float angle) {
 }
 
 void main() {
-  imagePoint = point + 0.5;
+  // A blurred edge spreads outwards too, so make room for it on every side
+  vec2 spot = point * (1.0 + 2.0 * blur / cardSize);
+  imagePoint = spot + 0.5;
 
   // How far along the strip this point is, measured from the middle of the screen
-  float along = cardOffset + point.y * cardSize.y;
+  float along = cardOffset + spot.y * cardSize.y;
 
   // Flat: straight down the screen, facing the viewer
-  place = vec3(point.x * cardSize.x, -along, 0.0);
+  place = vec3(spot.x * cardSize.x, -along, 0.0);
   facing = vec3(0.0, 0.0, 1.0);
 
   // Bent: the same distance, but walked around a circle instead of down a line.
@@ -103,11 +106,15 @@ float outside() {
   return (curve - 1.0) * cornerReach;
 }
 
-/** Which part of the picture to show. A card that is too short for it crops the top and bottom. */
+/**
+ * Which part of the picture to show. It always fills the card, like object-fit: cover.
+ * A card that is too short crops the top and bottom, and one that is too narrow the sides.
+ */
 vec2 cropped() {
   vec2 pictureSize = vec2(textureSize(image, 0));
-  float shown = (cardSize.y / cardSize.x) / (pictureSize.y / pictureSize.x);
-  return vec2(imagePoint.x, (imagePoint.y - 0.5) * min(shown, 1.0) + 0.5);
+  float wider = (cardSize.x / cardSize.y) / (pictureSize.x / pictureSize.y);
+  vec2 shown = min(vec2(wider, 1.0 / wider), 1.0);
+  return (imagePoint - 0.5) * shown + 0.5;
 }
 
 /**
@@ -157,8 +164,8 @@ void main() {
   // fwidth() says how much the distance changes from one screen pixel to the next.
   float edge = outside();
   float onePixel = max(fwidth(edge), 0.001);
-  // A blurred card gets a soft edge too, twice as wide as the blur.
-  float cover = 1.0 - smoothstep(-onePixel - blur * 2.0, 0.0, edge);
+  // A blurred card gets a soft edge too. It spreads as far out as in, so the card keeps its size.
+  float cover = 1.0 - smoothstep(-onePixel - blur, blur, edge);
   // Skip empty pixels completely, so they can't hide the cards behind them
   if (cover < 0.01) discard;
 

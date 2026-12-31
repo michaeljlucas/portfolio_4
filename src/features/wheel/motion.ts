@@ -18,6 +18,11 @@ export function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value))
 }
 
+/** A value part of the way from one number to another: 0 is the first, 1 is the second */
+export function between(from: number, to: number, share: number) {
+  return from + (to - from) * share
+}
+
 /** An S-shaped curve from 0 to 1: slow to start, slow to finish */
 export function ease(share: number) {
   const x = clamp(share, 0, 1)
@@ -27,6 +32,21 @@ export function ease(share: number) {
 /** How far along one part of a movement is: 0 before it starts, 1 after it ends */
 export function during(share: number, [start, end]: readonly [number, number]) {
   return ease((share - start) / (end - start))
+}
+
+/** Starts at full speed and slows to a stop */
+export function easeOut(share: number) {
+  return 1 - (1 - clamp(share, 0, 1)) ** 3
+}
+
+/**
+ * How far the clicked card has grown, from 0 to 1. Closing runs backwards, so its curve is
+ * turned around too. That way the card starts fast and lands softly in both directions.
+ */
+export function growth(openness: number, closing: boolean) {
+  const [start, end] = wheel.cardGrow
+  const share = (openness - start) / (end - start)
+  return closing ? 1 - easeOut(1 - share) : easeOut(share)
 }
 
 /** Moves the opening one frame closer to 0 (the wheel) or 1 (the case study) */

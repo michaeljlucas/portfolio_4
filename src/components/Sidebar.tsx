@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink as RouterLink } from 'react-router'
+import { NavLink as RouterLink, useMatch } from 'react-router'
 import { sidebar } from '../config/sidebar'
 import { links } from '../data/links'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { Theme } from '../hooks/useTheme'
+import { Icon } from './Icon'
 import { NavLink } from './NavLink'
 import { SettingButton } from './SettingButton'
 import reveal from '../styles/reveal.module.css'
@@ -20,6 +21,7 @@ type SidebarProps = {
 export function Sidebar({ paused, onPausedChange, theme, onThemeChange }: SidebarProps) {
   const [open, setOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const inCaseStudy = useMatch('/work/:slug') !== null
   // Same width as the media query in Sidebar.module.css
   const phone = useMediaQuery('(max-width: 640px)')
   // Each one belongs to one layout, so turning a phone sideways can't leave both open
@@ -112,9 +114,21 @@ export function Sidebar({ paused, onPausedChange, theme, onThemeChange }: Sideba
       >
         <div className={styles.top}>
           <RouterLink className={styles.profile} to="/">
-            <img className={styles.photo} src="/images/me.jpg" width="36" height="36" alt="" />
-            <span className={compact ? reveal.hidden : reveal.shown}>michael lucas</span>
-            <span className="visually-hidden">, all projects</span>
+            {/* The same link, but in a case study it says "Back". A new key makes React build
+                this part again, so the new one fades in. */}
+            <span key={inCaseStudy ? 'back' : 'me'} className={styles.who}>
+              {inCaseStudy ? (
+                <span className={styles.back}>
+                  <Icon name="arrow-left" />
+                </span>
+              ) : (
+                <img className={styles.photo} src="/images/me.jpg" width="36" height="36" alt="" />
+              )}
+              <span className={compact ? reveal.hidden : reveal.shown}>
+                {inCaseStudy ? 'Back' : 'michael lucas'}
+              </span>
+            </span>
+            <span className="visually-hidden">{inCaseStudy ? ' to all projects' : ', all projects'}</span>
           </RouterLink>
           {phone && (
             <button

@@ -1,6 +1,6 @@
 .video {
   composes: smoothCorners from '../styles/surfaces.module.css';
-  --corner: var(--radius-feature);
+  --corner: var(--radius-panel);
   display: block;
   width: 100%;
   height: auto;

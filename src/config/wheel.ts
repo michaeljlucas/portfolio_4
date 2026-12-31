@@ -17,8 +17,9 @@ export const wheel = {
   playReachPhone: 0.6,
   /** Canvas pixels for each CSS px, at most. More costs a lot and is hard to see. */
   maxSharpness: 2,
-  /** Card corner radius in px. Drawn as a smooth curve that reaches twice this far. */
-  cornerRadius: 32,
+  /** Card corner radius in px, the same as --radius-panel. Drawn as a smooth curve that
+      reaches twice this far. */
+  cornerRadius: 20,
   /** On small cards, the most of the shorter side a corner's curve may take, 0 to 1 */
   cornerMaxShare: 0.17,
   /** Strength of the light behind the cards, 0 to 1 */
@@ -108,19 +109,21 @@ export const wheel = {
   /** 0 bends evenly with energy. Higher keeps slow scrolling flatter. */
   gentleStart: 0.7,
   /** Opening a project, in seconds */
-  openDuration: 0.8,
-  closeDuration: 0.85,
-  /** How far the cards move away from the viewer before the case study appears, in px.
-      The viewer is 1500 away, so 160 makes them about a tenth smaller. */
-  openRetreat: 160,
-  /** How far out of focus they get on the way, in px. 0 keeps them sharp. */
+  openDuration: 0.6,
+  closeDuration: 0.6,
+  /** How far out of focus the other cards get before the case study appears, in px. 0 keeps
+      them sharp. */
   openBlur: 28,
+  /** The same for the clicked card, halfway through growing. It starts and lands sharp. */
+  growBlur: 8,
   /** When each part happens, as [start, end] shares of the opening. Closing runs them
-      backwards. The case study starts when the cards are gone, so the two never mix. */
-  /** Moving back and blurring */
-  cardRetreat: [0, 0.5],
+      backwards. The case study starts once the other cards are gone. */
+  /** The clicked card grows until it fills the top of the case study: fast, then easing out */
+  cardGrow: [0, 0.6],
+  /** The other cards. The clicked one too, when closing a page that was scrolled down. */
+  cardBlur: [0, 0.5],
   cardFade: [0.12, 0.5],
-  studyFade: [0.5, 1],
+  studyFade: [0.6, 1],
   /** How closely a case study follows the mouse wheel. Lower glides for longer. */
   studyScrollSpeed: 7,
   /** How much the light dims behind an open case study, and how much it grows, 0 to 1 */

@@ -29,6 +29,8 @@
   position: fixed;
   inset: 0;
   overflow-y: auto;
+  /* Solid, so the wheel's light doesn't shine through */
+  background: var(--color-bg-page);
   /* Reaching the end shouldn't scroll anything behind it */
   overscroll-behavior: contain;
   /* The wheel sets this while opening and closing */

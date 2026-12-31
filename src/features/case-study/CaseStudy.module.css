@@ -1,6 +1,14 @@
 .study {
   /* How far below the top of the window a section stops when you jump to it */
   --section-top: var(--space-3xl);
+  /* The video at the top: two thirds of the window, but never too low for the title on it */
+  --cover-height: max(calc(100svh * 2 / 3), 320px);
+  /* Case studies are for reading, so headings and text are one step smaller here */
+  --type-h2-size: var(--type-h3-size);
+  --type-h2-line-height: var(--type-h3-line-height);
+  --type-h2-tracking: var(--type-h3-tracking);
+  --type-body-lg-size: var(--type-body-size);
+  --type-body-lg-line-height: var(--type-body-line-height);
   /* Keeps the layers in here below the sidebar */
   isolation: isolate;
   display: grid;
@@ -26,9 +34,44 @@
   outline: none;
 }
 
-.heading {
-  display: grid;
-  gap: var(--space-md);
+/* The project's video, from edge to edge at the top and behind the title. It scrolls away with the page. */
+.cover {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--cover-height);
+  overflow: clip;
+}
+
+.cover video {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+/* Darkens the video so white text is easy to read on any of them. Two layers:
+   one over all of it, and one that comes in behind the title. */
+.cover::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent 35%, var(--color-bg-scrim) 80%),
+    color-mix(in srgb, var(--color-bg-scrim) 85%, transparent);
+  content: '';
+}
+
+/* The title's place: the rest of the video's height, with the words at the bottom */
+.opening {
+  /* The space above it, from the page's margin and .study's padding */
+  --above: calc(var(--page-margin) + var(--space-xl));
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(var(--cover-height) - var(--above));
+  padding-bottom: var(--space-2xl);
+  color: var(--color-text-on-accent);
 }
 
 .title,
@@ -99,57 +142,16 @@
        is 6px, and there is no token between 4 and 8. */
     --bar-top: calc(var(--sidebar-top) - var(--space-md) + var(--space-sm) - 2px);
     padding-top: var(--space-md);
-    /* The page's end can scroll clear of the button at the bottom */
-    padding-bottom: calc(var(--size-control-md) + var(--space-md));
   }
 
   .intro {
     gap: var(--space-2xl);
   }
 
-  .heading {
-    gap: var(--space-sm);
-  }
-
-  /* "Back to projects" stays at the bottom of the screen, where the home page has "View case
-     study". The same place and shape, in the navigation's glass. */
-  .intro > a {
-    position: fixed;
-    z-index: 1;
-    right: var(--space-md);
-    bottom: var(--space-md);
-    left: var(--space-md);
-    justify-content: center;
-    border-color: var(--color-glass-border);
-    border-radius: var(--radius-card);
-    background: var(--color-glass-surface);
-    box-shadow: 0 12px 40px var(--color-shadow-float);
-  }
-
-  /* See .smoothCorners in surfaces.module.css */
-  @supports (corner-shape: superellipse(2.13)) {
-    .intro > a {
-      border-radius: calc(var(--radius-card) * 2);
-      corner-shape: superellipse(2.13);
-    }
-  }
-
-  /* The title lies over the intro picture. The picture itself is in Picture.module.css. */
-  .overPicture {
-    --intro-height: min(125vw, 75svh);
-    position: relative;
-  }
-
-  .overPicture .heading {
-    /* From below the navigation to the picture's bottom edge, with the words at the bottom */
-    min-height: calc(var(--intro-height) - var(--sidebar-top) - var(--space-md));
-    align-content: end;
+  .opening {
+    /* The top bar is above it */
+    --above: calc(var(--sidebar-top) + var(--space-md));
     padding-bottom: var(--space-xl);
-    color: var(--color-text-on-accent);
-  }
-
-  .overPicture .description {
-    color: inherit;
   }
 
   .summary {

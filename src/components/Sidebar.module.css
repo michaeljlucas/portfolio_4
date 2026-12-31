@@ -75,6 +75,29 @@
   width: var(--size-sidebar-content);
 }
 
+/* The photo and the name, or the arrow and "Back" */
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  animation: appear 300ms;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* As big as the photo, so nothing moves when they swap */
+.back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+}
+
 .photo {
   composes: pill from '../styles/surfaces.module.css';
   flex: none;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useMatch, useOutletContext } from 'react-router'
 import type { PageContext } from '../App'
 import { ProjectList } from '../components/ProjectList'
+import { ProjectVideo } from '../components/ProjectVideo'
 import { readyProjects } from '../data/projects'
 import { CaseStudy } from '../features/case-study/CaseStudy'
 import { ProjectWheel } from '../features/wheel/ProjectWheel'
@@ -41,9 +42,13 @@ export function Home() {
   if (slug && !open) return <NotFound />
   // Without the wheel, a case study is simply another page
   if (plain && open) {
+    const { video, poster } = readyProjects[index]
     return (
       <div key={slug} ref={page} className={styles.page} tabIndex={-1}>
-        <CaseStudy project={readyProjects[index]} />
+        <CaseStudy
+          project={readyProjects[index]}
+          video={<ProjectVideo src={video} poster={poster} paused={paused} />}
+        />
       </div>
     )
   }

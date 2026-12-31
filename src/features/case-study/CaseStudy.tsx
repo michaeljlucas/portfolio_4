@@ -1,5 +1,4 @@
-import { useRef } from 'react'
-import { ButtonLink } from '../../components/ButtonLink'
+import { useRef, type ReactNode } from 'react'
 import { readyProjects, type Project } from '../../data/projects'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { Facts } from './Facts'
@@ -12,8 +11,14 @@ import { StudySection } from './StudySection'
 import { Tile } from './Tile'
 import styles from './CaseStudy.module.css'
 
+type CaseStudyProps = {
+  project: Project
+  /** Lies behind the title at the top. The wheel leaves this out, and puts its own video there. */
+  video?: ReactNode
+}
+
 /** One case study. Everything on it comes from data/projects.ts. */
-export function CaseStudy({ project }: { project: Project }) {
+export function CaseStudy({ project, video }: CaseStudyProps) {
   usePageTitle(project.title)
   const title = useRef<HTMLHeadingElement>(null)
   const story = useRef<HTMLDivElement>(null)
@@ -28,22 +33,22 @@ export function CaseStudy({ project }: { project: Project }) {
       <SectionBar sections={project.sections} title={title} story={story} />
 
       {/* tabIndex -1 lets the bar move the keyboard here, without adding a Tab stop */}
-      <header
-        id={INTRO_ID}
-        className={`${styles.intro} ${project.hero ? styles.overPicture : ''}`}
-        tabIndex={-1}
-      >
-        <ButtonLink to="/">Back to projects</ButtonLink>
+      <header id={INTRO_ID} className={styles.intro} tabIndex={-1}>
+        {/* createWheel looks for data-cover, to know where the opened card should go */}
+        <div className={styles.cover} data-cover aria-hidden="true">
+          {video}
+        </div>
 
-        <div className={styles.heading}>
+        <div className={styles.opening}>
           <h1 ref={title} className={styles.title}>
             {project.title}
           </h1>
-          <p className={styles.description}>{project.description}</p>
         </div>
 
+        <p className={styles.description}>{project.description}</p>
         <Facts facts={facts} />
-        {project.hero && <Picture image={project.hero} intro />}
+        {/* The phone version was cropped to go behind the title, so it isn't used here */}
+        {project.hero && <Picture image={{ ...project.hero, phoneSrc: undefined }} />}
 
         {project.summary ? (
           <dl className={styles.summary}>

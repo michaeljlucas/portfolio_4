@@ -38,7 +38,7 @@ export function createCard(gl: WebGL2RenderingContext, media: CardMedia, onNewFr
     ready = true
   }
 
-  // This video is never on the page itself. We only copy its frames.
+  // On the wheel we only copy this video's frames. An open case study shows the video itself.
   const video = document.createElement('video')
   video.muted = true
   video.loop = true
@@ -46,6 +46,8 @@ export function createCard(gl: WebGL2RenderingContext, media: CardMedia, onNewFr
   // Nothing downloads until it plays
   video.preload = 'none'
   video.src = media.video
+  // For someone who follows a link straight to a case study
+  video.poster = media.poster
 
   // The browser calls this once for each new frame, and not at all while paused
   let hasNewFrame = false
@@ -58,6 +60,7 @@ export function createCard(gl: WebGL2RenderingContext, media: CardMedia, onNewFr
 
   return {
     texture,
+    video,
 
     isReady: () => ready,
 

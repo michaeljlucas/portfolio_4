@@ -7,6 +7,7 @@ import { createCard, type CardMedia } from './createCard'
 import { createGlow } from './glow'
 import {
   addScroll,
+  between,
   brightness,
   cardsForSwipe,
   clamp,
@@ -16,6 +17,7 @@ import {
   energyForJump,
   fadeEnergy,
   follow,
+  growth,
   snapTarget,
   stepBend,
   stepOpenness,
@@ -34,6 +36,8 @@ type WheelOptions = {
   /** The sidebar. The cards cast some color under it, so its glass has something to blur. */
   glass: HTMLElement | null
   media: CardMedia[]
+  /** Finds the box behind the title of the case study on the page. The video goes in there. */
+  findCover: () => Element | null
   /** Called when another card comes to the front, or the wheel starts or settles */
   onChange: (front: number, settled: boolean) => void
   /** Called when the front card is clicked, or Enter is pressed */
@@ -65,7 +69,7 @@ const KEYS: Record<string, number> = {
  * Call stop to clean up. Returns null if this browser has no WebGL.
  */
 export function createWheel(options: WheelOptions) {
-  const { canvas, area, cardSpace, glass, media } = options
+  const { canvas, area, cardSpace, glass, media, findCover } = options
   const { onChange, onOpen, onClose, onStudyChange, onStudyFade, onOpened, onFail } = options
   const gl = canvas.getContext('webgl2')
   if (!gl) return null
@@ -76,6 +80,9 @@ export function createWheel(options: WheelOptions) {
   gl.useProgram(program)
   // Never let a far pixel cover a near one. A card can curl right round behind itself.
   gl.enable(gl.DEPTH_TEST)
+  // When two cards are equally far away, as at rest, the one painted later goes on top.
+  // Their edges overlap a little while they are blurred.
+  gl.depthFunc(gl.LEQUAL)
   // Let the soft edges of a card mix with what is already behind them
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
@@ -118,6 +125,8 @@ export function createWheel(options: WheelOptions) {
 
   const cards = media.map((item) =>
     createCard(gl, item, () => {
+      // Behind an open case study nothing needs drawing. The page shows the video itself.
+      if (openness === 1) return
       lastChange = performance.now()
       wake()
     }),
@@ -182,6 +191,10 @@ export function createWheel(options: WheelOptions) {
   let wanted: number | null = null
   /** The project whose case study is on the page now. It changes only while out of sight. */
   let study: number | null = null
+  /** Whether the card travels between its place on the wheel and the case study's cover */
+  let travels = false
+  /** Which way the card's curve runs. It only changes at either end: halfway, it would jump. */
+  let closing = false
 
   /** The CSS gives the canvas the page's color as its text color, so ask the browser for that */
   function readPaper() {
@@ -219,14 +232,44 @@ export function createWheel(options: WheelOptions) {
     return view.width < wheel.phoneWidth
   }
 
-  /** Only the videos near the front play. None do while paused, in a hidden tab, or from the
-      moment a project is clicked until it closes again. */
-  function playNearbyVideos() {
-    const canPlay = !paused && !document.hidden && wanted === null
+  /** Only the videos near the front play, and none while paused or in a hidden tab. A click on
+      a project stops them all. Its own video goes on once it is in place. */
+  function playVideos() {
+    const canPlay = !paused && !document.hidden
     const reach = isPhone() ? wheel.playReachPhone : wheel.playReach
     cards.forEach((card, index) => {
-      card.setPlaying(canPlay && Math.abs(offsetOf(index)) < reach)
+      const onShow =
+        wanted === null
+          ? Math.abs(offsetOf(index)) < reach
+          : openness === 1 && index === study
+      card.setPlaying(canPlay && onShow)
     })
+  }
+
+  /** The middle of an element, from the middle of the view, with y pointing up */
+  function middleOf(box: DOMRect) {
+    const from = canvas.getBoundingClientRect()
+    return {
+      x: box.left + box.width / 2 - from.left - from.width / 2,
+      y: from.top + from.height / 2 - box.top - box.height / 2,
+    }
+  }
+
+  /** Moves the open project's video onto its page, so the same frame simply carries on there */
+  function placeVideo() {
+    if (study === null) return
+    const cover = findCover()
+    const { video } = cards[study]
+    if (cover && video.parentElement !== cover) cover.append(video)
+  }
+
+  /** The place the opened card grows into: the case study's cover. Null if it should stay. */
+  function coverPlace() {
+    const cover = travels && study !== null ? findCover() : null
+    if (!cover) return null
+    // Measured every frame, so it is right on any screen, and even if the page scrolls
+    const box = cover.getBoundingClientRect()
+    return { ...middleOf(box), width: box.width, height: box.height }
   }
 
   // ---------- Draw ----------
@@ -260,19 +303,15 @@ export function createWheel(options: WheelOptions) {
     gl.uniform2f(uniforms.viewSize, view.width, view.height)
     // A smooth corner starts curving twice as far away as a round one
     const shorterSide = Math.min(card.width, card.height)
-    gl.uniform1f(
-      uniforms.cornerReach,
-      Math.min(wheel.cornerRadius * 2, shorterSide * wheel.cornerMaxShare),
-    )
+    const cornerReach = Math.min(wheel.cornerRadius * 2, shorterSide * wheel.cornerMaxShare)
+    gl.uniform1f(uniforms.cornerReach, cornerReach)
     gl.uniform1f(uniforms.curvature, curvature(bend, stripLength))
     gl.uniform1f(uniforms.wheelDepth, (stripLength / (2 * Math.PI)) * bend)
     gl.uniform1f(uniforms.tilt, tilt)
     gl.uniform1f(uniforms.lean, tilt * wheel.lean)
-    // Opening a project moves all the cards back a little and out of focus, while they fade out
-    const away = during(openness, wheel.cardRetreat)
-    const pullBack = (phone ? wheel.pullBackPhone : wheel.pullBack) * bend
-    gl.uniform1f(uniforms.pullBack, pullBack + wheel.openRetreat * away)
-    gl.uniform1f(uniforms.blur, wheel.openBlur * away)
+    gl.uniform1f(uniforms.pullBack, (phone ? wheel.pullBackPhone : wheel.pullBack) * bend)
+    // Opening a project blurs the cards while they fade out. The opened one is drawn last, below.
+    gl.uniform1f(uniforms.blur, wheel.openBlur * during(openness, wheel.cardBlur))
     gl.uniform1f(uniforms.opacity, 1 - during(openness, wheel.cardFade))
     gl.uniform1f(uniforms.bend, bend)
 
@@ -310,7 +349,30 @@ export function createWheel(options: WheelOptions) {
 
     gl.uniform2f(uniforms.cardSize, card.width, card.height)
     gl.uniform2f(uniforms.spill, 0, 0)
-    drawCards(farToNear)
+    const cover = coverPlace()
+    if (!cover) {
+      drawCards(farToNear)
+      return
+    }
+    drawCards(farToNear.filter((item) => item.card !== cards[study!]))
+
+    // The opened card stays solid, and grows until it fills the cover. The shader crops
+    // the picture to the card's shape, the same way object-fit: cover does on the page.
+    // The case study then fades in on top of it.
+    const grown = growth(openness, closing)
+    gl.uniform2f(uniforms.center, between(x, cover.x, grown), between(y, cover.y, grown))
+    gl.uniform2f(
+      uniforms.cardSize,
+      between(card.width, cover.width, grown),
+      between(card.height, cover.height, grown),
+    )
+    // The cover has square corners. At least 1, because the shader divides by it.
+    gl.uniform1f(uniforms.cornerReach, Math.max(1, between(cornerReach, 0, grown)))
+    // A hill: 0 at the start, 1 halfway and 0 again at the end
+    const halfway = 4 * grown * (1 - grown)
+    gl.uniform1f(uniforms.blur, wheel.growBlur * halfway)
+    gl.uniform1f(uniforms.opacity, 1)
+    drawCards(farToNear.filter((item) => item.card === cards[study!]))
   }
 
   // ---------- The loop: once per screen refresh, but only while there is something new ----------
@@ -343,6 +405,9 @@ export function createWheel(options: WheelOptions) {
 
     const goal = wanted !== null && study === wanted ? 1 : 0
     if (openness === goal) return
+    // The page takes a moment to build. Start once the video is on it, or a slow phone would
+    // skip the fastest part of the zoom.
+    if (goal === 1 && !cards[wanted!].video.isConnected) return
     const duration = goal === 1 ? wheel.openDuration : wheel.closeDuration
     openness = stepOpenness(openness, goal, dt, duration)
     onStudyFade(during(openness, wheel.studyFade))
@@ -369,7 +434,8 @@ export function createWheel(options: WheelOptions) {
     bendSpeed = next.speed
     stepOpening(dt)
 
-    playNearbyVideos()
+    placeVideo()
+    playVideos()
     for (const card of cards) card.uploadNewFrame()
     updateGlow(dt)
     draw()
@@ -446,6 +512,20 @@ export function createWheel(options: WheelOptions) {
   /** Opens a project, or closes it with null. It animates, unless the wheel hasn't started yet. */
   function setOpen(index: number | null) {
     if (index === wanted) return
+    if (index !== null) {
+      // From the wheel its card travels. From another case study there is no card to see.
+      if (openness === 0) {
+        travels = true
+        closing = false
+      } else if (index !== study) {
+        travels = false
+      }
+    } else if (openness === 1) {
+      closing = true
+      // Closing: only travel back if the cover hasn't been scrolled out of view
+      const cover = findCover()
+      travels = cover !== null && cover.getBoundingClientRect().bottom > 0
+    }
     wanted = index
     if (index !== null) {
       // Bring its card to the front. From another case study, nobody sees it jump.
@@ -606,12 +686,6 @@ export function createWheel(options: WheelOptions) {
 
   const resizeObserver = new ResizeObserver(() => {
     view = { width: canvas.clientWidth, height: canvas.clientHeight }
-    const from = canvas.getBoundingClientRect()
-    /** The middle of an element, from the middle of the view, with y pointing up */
-    const middleOf = (box: DOMRect) => ({
-      x: box.left + box.width / 2 - from.left - from.width / 2,
-      y: from.top + from.height / 2 - box.top - box.height / 2,
-    })
     const space = cardSpace.getBoundingClientRect()
     card = { width: space.width, height: space.height }
     restCenter = middleOf(space)
@@ -619,7 +693,7 @@ export function createWheel(options: WheelOptions) {
     spacing = card.height + wheel.cardGap
     textRoom = view.width <= wheel.narrowWidth ? wheel.narrowTextRoom : 0
     // On phones the next card waits just below the window, so the button there isn't on top of it
-    if (view.width <= wheel.topBarWidth) textRoom = from.bottom - space.bottom
+    if (view.width <= wheel.topBarWidth) textRoom = canvas.getBoundingClientRect().bottom - space.bottom
     measureGlass()
     // A canvas has its own pixel count. Sharp screens need more pixels than CSS px.
     const sharpness = Math.min(window.devicePixelRatio, wheel.maxSharpness)

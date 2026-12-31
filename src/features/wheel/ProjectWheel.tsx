@@ -55,6 +55,7 @@ export function ProjectWheel({ paused, theme, openIndex, onFail }: ProjectWheelP
       cardSpace: cardSpace.current!,
       glass: document.getElementById('sidebar'),
       media: readyProjects,
+      findCover: () => studyPage.current?.querySelector('[data-cover]') ?? null,
       onChange(front, settled) {
         setFront(front)
         setSettled(settled)
