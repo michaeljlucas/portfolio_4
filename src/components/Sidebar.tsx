@@ -68,7 +68,7 @@ export function Sidebar({ paused, onPausedChange, theme, onThemeChange }: Sideba
         ref={nav}
         // The wheel looks this up, to put some color behind the glass
         id="sidebar"
-        className={`${styles.sidebar} ${expanded ? styles.expanded : ''} ${menu ? styles.menuOpen : ''}`}
+        className={`${styles.sidebar} ${inCaseStudy ? styles.inCaseStudy : ''} ${expanded ? styles.expanded : ''} ${menu ? styles.menuOpen : ''}`}
         aria-label="Main"
         onPointerEnter={(event) => {
           if (event.pointerType === 'mouse') changeAfter(sidebar.openDelay, true)

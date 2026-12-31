@@ -26,6 +26,8 @@
   /* A soft edge, so it stands out from the page */
   border: var(--stroke-default) solid var(--color-glass-border);
   background: var(--color-glass-surface);
+  /* The glass stops inside the border, so the border darkens what is behind it, not the glass */
+  background-clip: padding-box;
   backdrop-filter: blur(26px) saturate(1.7);
 }
 

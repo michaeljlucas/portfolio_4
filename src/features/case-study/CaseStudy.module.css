@@ -1,6 +1,8 @@
 .study {
   /* How far below the top of the window a section stops when you jump to it */
   --section-top: var(--space-3xl);
+  /* The space between two sections, with a line in the middle. See StudySection. */
+  --section-gap: var(--page-section-gap);
   /* The video at the top: two thirds of the window, but never too low for the title on it */
   --cover-height: max(calc(100svh * 2 / 3), 320px);
   /* Case studies are for reading, so headings and text are one step smaller here */
@@ -52,14 +54,17 @@
   object-fit: cover;
 }
 
-/* Darkens the video so white text is easy to read on any of them. Two layers:
-   one over all of it, and one that comes in behind the title. */
+/* Tints the video in the project's color. Two layers: one over all of it, and a darker
+   one that comes in behind the title, so white is easy to read on the light colors too. */
 .cover::after {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(transparent 35%, var(--color-bg-scrim) 80%),
-    color-mix(in srgb, var(--color-bg-scrim) 85%, transparent);
+    linear-gradient(
+      transparent 35%,
+      color-mix(in srgb, var(--project-cover) 35%, var(--color-bg-scrim)) 80%
+    ),
+    color-mix(in srgb, var(--project-cover) 57%, transparent);
   content: '';
 }
 
@@ -118,7 +123,7 @@
 .story {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--page-section-gap);
+  gap: var(--section-gap);
 }
 
 /* No room for the navigation at the side, so there is a bar at the top. See SectionBar. */
@@ -141,6 +146,8 @@
     /* Just under the main navigation, which is across the top. The 2px is by eye: the gap
        is 6px, and there is no token between 4 and 8. */
     --bar-top: calc(var(--sidebar-top) - var(--space-md) + var(--space-sm) - 2px);
+    /* More than usual on phones, so the line has room on both sides */
+    --section-gap: calc(var(--space-3xl) * 2);
     padding-top: var(--space-md);
   }
 

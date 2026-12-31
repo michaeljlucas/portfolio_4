@@ -1,8 +1,20 @@
 .section {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3xl);
   scroll-margin-top: var(--section-top);
+}
+
+/* A line in the middle of the space above. "+" means only after another section, so the
+   first one has none. It is outside the section, so jumping there still stops at the words. */
+.section + .section::before {
+  position: absolute;
+  top: calc(var(--section-gap) / -2);
+  right: 0;
+  left: 0;
+  border-top: var(--stroke-default) solid var(--color-border-default);
+  content: '';
 }
 
 /* It gets the focus after a jump, but it isn't something to press */

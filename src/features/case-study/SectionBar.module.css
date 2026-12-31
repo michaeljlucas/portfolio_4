@@ -73,6 +73,13 @@
   }
 }
 
+/* Phones: no shadow, like the navigation right above it */
+@media (max-width: 640px) {
+  .bar {
+    box-shadow: none;
+  }
+}
+
 .button {
   composes: pill from '../../styles/surfaces.module.css';
   display: flex;
