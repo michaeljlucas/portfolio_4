@@ -138,6 +138,13 @@
     background: none;
   }
 
+  /* The arrow is smaller than the photo, so it has empty space around it. The first line
+     moves the arrow and "Back" left, and the second pulls "Back" closer to the arrow. */
+  .back {
+    margin-left: calc(var(--space-xs) * -1);
+    margin-right: calc(var(--space-md) * -1);
+  }
+
   .menuButton {
     composes: pill from '../styles/surfaces.module.css';
     position: relative;
