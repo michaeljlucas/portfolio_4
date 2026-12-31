@@ -19,6 +19,30 @@
   height: auto;
 }
 
+/* The button around the picture has no looks of its own */
+.open {
+  composes: smoothCorners from '../../styles/surfaces.module.css';
+  --corner: var(--radius-media);
+  /* So the hidden words inside stay with the picture */
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+/* Inside the edge, because the carousel cuts off what is outside it */
+.open:focus-visible {
+  outline-offset: calc(var(--stroke-focus) * -1);
+}
+
+/* While the picture is up close, its place on the page is empty */
+.lifted {
+  visibility: hidden;
+}
+
 /* Text-like by default, which can leave a gap under the img inside it */
 .sources {
   display: block;
@@ -38,6 +62,7 @@
 
 @media (max-width: 640px) {
   .image,
+  .open,
   .empty {
     --corner: var(--radius-inset);
   }
@@ -52,7 +77,15 @@
     width: calc(100% + var(--page-margin) * 2);
   }
 
+  /* Here the picture is only a background for the title, so it can't be opened. Hiding the button
+     takes it away from the keyboard too, and the picture inside is made visible again. */
+  .intro .open {
+    position: static;
+    visibility: hidden;
+  }
+
   .intro .sources {
+    visibility: visible;
     position: relative;
     height: var(--intro-height);
     /* Cuts off the picture as it drifts. Not "hidden": that would count as something that

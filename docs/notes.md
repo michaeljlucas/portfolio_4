@@ -46,6 +46,9 @@ Your reminders and empty image slots show with `npm run dev`, and never on the l
 
 - [ ] **Blurry Insellerate still.** `public/video/insellerate.jpg` was captured mid-movement, so "Next Activity" looks doubled. Export a sharper frame at 960 x 880 under the same name. It shows while the video loads, and to anyone with motion turned off.
 
+- [x] **Looking up close.** Pressing a picture opens it over the page. Pinch, tap, drag, the buttons, or the + - 0 and arrow keys. The settings are in `src/config/viewer.ts`. On phones the intro picture is only a background, so it doesn't open.
+- [ ] **Picture viewer in Figma.** It isn't designed there yet, and neither are its close, plus and minus icons.
+
 ## Fonts
 
 - [ ] **EB Garamond.** The `--type-title-*` tokens use it, but only Poppins is loaded, so those titles would show in Georgia.

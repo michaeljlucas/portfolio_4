@@ -1,0 +1,80 @@
+/* Browsers give a dialog a white box with a border in the middle. This one is the whole screen. */
+.viewer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+}
+
+/* The browser's own dark layer can't fade out, so .shade does its work */
+.viewer::backdrop {
+  background: none;
+}
+
+.shade,
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* The scrim twice, because once is too light over a white page */
+.shade {
+  background:
+    linear-gradient(var(--color-bg-scrim), var(--color-bg-scrim)),
+    var(--color-bg-scrim);
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  /* Our code handles the fingers, so the browser shouldn't scroll or zoom the page */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.picture {
+  composes: smoothCorners from '../../styles/surfaces.module.css';
+  --corner: var(--radius-media);
+  display: block;
+  /* As big as fits, whichever runs out first: the width or the height */
+  width: min(100% - var(--space-md) * 2, (100svh - var(--space-md) * 2) * var(--shape));
+  height: auto;
+  cursor: zoom-in;
+  /* No menu when a finger rests on it */
+  -webkit-touch-callout: none;
+}
+
+.zoomed {
+  cursor: grab;
+}
+
+.zoomed:active {
+  cursor: grabbing;
+}
+
+/* On dark glass, so they still show over a white picture */
+.buttons {
+  composes: pill from '../../styles/surfaces.module.css';
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  display: flex;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  background: var(--color-glass-surface);
+  backdrop-filter: blur(18px);
+}
+
+@media (max-width: 640px) {
+  .picture {
+    --corner: var(--radius-inset);
+  }
+}

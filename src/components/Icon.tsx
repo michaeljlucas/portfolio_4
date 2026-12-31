@@ -4,11 +4,14 @@ import arrowOut from '../assets/icons/arrow-out.svg?raw'
 import arrowRight from '../assets/icons/arrow-right.svg?raw'
 import chat from '../assets/icons/chat.svg?raw'
 import chevronDown from '../assets/icons/chevron-down.svg?raw'
+import close from '../assets/icons/close.svg?raw'
 import document from '../assets/icons/document.svg?raw'
+import minus from '../assets/icons/minus.svg?raw'
 import moon from '../assets/icons/moon.svg?raw'
 import pause from '../assets/icons/pause.svg?raw'
 import people from '../assets/icons/people.svg?raw'
 import play from '../assets/icons/play.svg?raw'
+import plus from '../assets/icons/plus.svg?raw'
 import sun from '../assets/icons/sun.svg?raw'
 import styles from './Icon.module.css'
 
@@ -19,11 +22,14 @@ const icons = {
   'arrow-right': arrowRight,
   chat,
   'chevron-down': chevronDown,
+  close,
   document,
+  minus,
   moon,
   pause,
   people,
   play,
+  plus,
   sun,
 }
 
