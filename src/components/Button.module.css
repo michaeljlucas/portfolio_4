@@ -35,7 +35,7 @@
   outline-offset: calc(var(--stroke-focus) * -1);
 }
 
-/* The main button: a violet blue that gets deeper toward the bottom. One per screen. */
+/* The main button: solid purple. One per screen. */
 .main {
   composes: base;
   composes: smoothCorners from '../styles/surfaces.module.css';
@@ -44,11 +44,9 @@
   border: 0;
   /* No border, so the padding makes up for it */
   padding: 0 var(--space-lg);
-  background: linear-gradient(var(--color-bg-accent-start), var(--color-bg-accent-end));
+  background: var(--color-bg-accent);
   /* A soft shadow in its own color, so it lifts off the page */
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-bg-accent-end) 30%, transparent);
-  /* Gradients can't fade from one to another, but a filter can */
-  transition: filter var(--hover-duration);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-bg-accent) 30%, transparent);
 }
 
 /* Naming the element too makes this stronger than the color in .base */
@@ -58,7 +56,7 @@ button.main {
 
 @media (hover: hover) {
   .main:hover {
-    filter: brightness(1.1);
+    background-color: color-mix(in srgb, var(--color-bg-accent) 88%, var(--color-text-on-accent));
   }
 }
 

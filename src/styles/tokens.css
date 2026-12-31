@@ -26,6 +26,7 @@
   --purple-500: #6054e1;
   --purple-600: #5146c8;
   --purple-700: #4a3fbf;
+  --purple-800: #4524a7;
   --purple-950: #1b183f;
 
   --indigo-400: #707ee7;
@@ -141,7 +142,7 @@
   --color-bg-hover: var(--alpha-white-6);
   --color-bg-pressed: var(--alpha-white-12);
   --color-bg-inverse: var(--neutral-0);
-  --color-bg-accent: var(--purple-500);
+  --color-bg-accent: var(--purple-800);
   --color-bg-main-button: var(--purple-950);
   --color-bg-accent-start: var(--indigo-400);
   --color-bg-accent-end: var(--indigo-700);
@@ -197,7 +198,7 @@
   --color-bg-hover: var(--alpha-black-5);
   --color-bg-pressed: var(--alpha-black-10);
   --color-bg-inverse: var(--neutral-900);
-  --color-bg-accent: var(--purple-500);
+  --color-bg-accent: var(--purple-800);
   --color-bg-main-button: var(--purple-500);
   --color-bg-accent-start: var(--indigo-400);
   --color-bg-accent-end: var(--indigo-700);

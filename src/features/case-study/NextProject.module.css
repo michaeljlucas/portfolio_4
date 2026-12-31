@@ -5,9 +5,8 @@
   align-items: center;
   gap: var(--space-2xl);
   padding: var(--space-2xl);
-  /* The main button's colors. The light corner is at the top right, behind the picture,
-     so the white words lie on the deeper part. */
-  background: linear-gradient(200deg, var(--color-bg-accent-start), var(--color-bg-accent-end));
+  /* The same purple as the main button */
+  background: var(--color-bg-accent);
   color: var(--color-text-on-accent);
   text-decoration: none;
 }
@@ -49,24 +48,24 @@
   /* The same shape as the main button */
   --corner: var(--radius-card);
   margin-top: var(--space-sm);
-  /* White on the blue, instead of blue on blue */
+  /* White on the purple, instead of purple on purple */
   background: var(--color-text-on-accent);
 }
 
 /* The shared button file sets a color too, and may load after this one. Naming the card
    as well makes this rule stronger, so it wins either way. */
 .card .button {
-  color: var(--color-bg-accent-end);
+  color: var(--color-bg-accent);
 }
 
 /* Anywhere on the card lights up the button, because the whole card is the link */
 @media (hover: hover) {
   .card:hover .button {
-    background: color-mix(in srgb, var(--color-text-on-accent) 88%, var(--color-bg-accent-start));
+    background: color-mix(in srgb, var(--color-text-on-accent) 88%, var(--color-bg-accent));
   }
 }
 
-/* White, because the ring lies on the blue */
+/* White, because the ring lies on the purple */
 .card:focus-visible {
   outline-color: var(--color-text-on-accent);
   outline-offset: calc(var(--stroke-focus) * -1);
