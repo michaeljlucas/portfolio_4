@@ -209,7 +209,9 @@ export function createWheel(options: WheelOptions) {
   /** At rest, or close enough to show the text */
   function isSettled() {
     if (wanted !== null || openness > 0.12) return false
-    return dragY === null && settling && Math.abs(target - position) < 0.04 && bend < 0.3
+    // A finger that hasn't moved may be a tap. The text stays, or it would blink before opening.
+    const dragging = dragY !== null && dragged > wheel.clickSlop
+    return !dragging && settling && Math.abs(target - position) < 0.04 && bend < 0.3
   }
 
   // Tell React, but only when something has changed
