@@ -106,15 +106,11 @@ float outside() {
   return (curve - 1.0) * cornerReach;
 }
 
-/**
- * Which part of the picture to show. It always fills the card, like object-fit: cover.
- * A card that is too short crops the top and bottom, and one that is too narrow the sides.
- */
+/** Which part of the picture to show. A card that is too short for it crops the top and bottom. */
 vec2 cropped() {
   vec2 pictureSize = vec2(textureSize(image, 0));
-  float wider = (cardSize.x / cardSize.y) / (pictureSize.x / pictureSize.y);
-  vec2 shown = min(vec2(wider, 1.0 / wider), 1.0);
-  return (imagePoint - 0.5) * shown + 0.5;
+  float shown = (cardSize.y / cardSize.x) / (pictureSize.y / pictureSize.x);
+  return vec2(imagePoint.x, (imagePoint.y - 0.5) * min(shown, 1.0) + 0.5);
 }
 
 /**

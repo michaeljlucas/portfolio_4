@@ -1,6 +1,6 @@
 # Portfolio
 
-Michael's portfolio. Home is a wheel of project videos that curls while you scroll and flattens when it settles. Clicking a card grows it until its video fills the top two thirds of the window, and then its case study's title fades in over the video.
+Michael's portfolio. Home is a wheel of project videos that curls while you scroll and flattens when it settles. Clicking a card blurs it and fades it out, and then its case study fades in, with the same video at the top.
 
 Read `docs/build-brief.md` before starting any step. It has the order of work, the settled decisions and the "done when" checks.
 

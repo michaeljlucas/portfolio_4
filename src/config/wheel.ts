@@ -109,21 +109,16 @@ export const wheel = {
   /** 0 bends evenly with energy. Higher keeps slow scrolling flatter. */
   gentleStart: 0.7,
   /** Opening a project, in seconds */
-  openDuration: 0.6,
-  closeDuration: 0.6,
-  /** How far out of focus the other cards get before the case study appears, in px. 0 keeps
+  openDuration: 0.8,
+  closeDuration: 0.85,
+  /** How far out of focus the cards get before the case study appears, in px. 0 keeps
       them sharp. */
   openBlur: 28,
-  /** The same for the clicked card, halfway through growing. It starts and lands sharp. */
-  growBlur: 8,
   /** When each part happens, as [start, end] shares of the opening. Closing runs them
-      backwards. The case study starts once the other cards are gone. */
-  /** The clicked card grows until it fills the top of the case study: fast, then easing out */
-  cardGrow: [0, 0.6],
-  /** The other cards. The clicked one too, when closing a page that was scrolled down. */
+      backwards. The case study starts when the cards are gone, so the two never mix. */
   cardBlur: [0, 0.5],
   cardFade: [0.12, 0.5],
-  studyFade: [0.6, 1],
+  studyFade: [0.5, 1],
   /** How closely a case study follows the mouse wheel. Lower glides for longer. */
   studyScrollSpeed: 7,
   /** How much the light dims behind an open case study, and how much it grows, 0 to 1 */

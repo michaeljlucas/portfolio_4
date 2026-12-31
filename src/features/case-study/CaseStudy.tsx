@@ -34,7 +34,7 @@ export function CaseStudy({ project, video }: CaseStudyProps) {
 
       {/* tabIndex -1 lets the bar move the keyboard here, without adding a Tab stop */}
       <header id={INTRO_ID} className={styles.intro} tabIndex={-1}>
-        {/* createWheel looks for data-cover, to know where the opened card should go */}
+        {/* createWheel looks for data-cover, to know where to put the video */}
         <div className={styles.cover} data-cover aria-hidden="true">
           {video}
         </div>

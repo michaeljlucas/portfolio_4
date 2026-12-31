@@ -7,7 +7,6 @@ import { createCard, type CardMedia } from './createCard'
 import { createGlow } from './glow'
 import {
   addScroll,
-  between,
   brightness,
   cardsForSwipe,
   clamp,
@@ -17,7 +16,6 @@ import {
   energyForJump,
   fadeEnergy,
   follow,
-  growth,
   snapTarget,
   stepBend,
   stepOpenness,
@@ -191,10 +189,6 @@ export function createWheel(options: WheelOptions) {
   let wanted: number | null = null
   /** The project whose case study is on the page now. It changes only while out of sight. */
   let study: number | null = null
-  /** Whether the card travels between its place on the wheel and the case study's cover */
-  let travels = false
-  /** Which way the card's curve runs. It only changes at either end: halfway, it would jump. */
-  let closing = false
 
   /** The CSS gives the canvas the page's color as its text color, so ask the browser for that */
   function readPaper() {
@@ -263,15 +257,6 @@ export function createWheel(options: WheelOptions) {
     if (cover && video.parentElement !== cover) cover.append(video)
   }
 
-  /** The place the opened card grows into: the case study's cover. Null if it should stay. */
-  function coverPlace() {
-    const cover = travels && study !== null ? findCover() : null
-    if (!cover) return null
-    // Measured every frame, so it is right on any screen, and even if the page scrolls
-    const box = cover.getBoundingClientRect()
-    return { ...middleOf(box), width: box.width, height: box.height }
-  }
-
   // ---------- Draw ----------
 
   function draw() {
@@ -310,7 +295,7 @@ export function createWheel(options: WheelOptions) {
     gl.uniform1f(uniforms.tilt, tilt)
     gl.uniform1f(uniforms.lean, tilt * wheel.lean)
     gl.uniform1f(uniforms.pullBack, (phone ? wheel.pullBackPhone : wheel.pullBack) * bend)
-    // Opening a project blurs the cards while they fade out. The opened one is drawn last, below.
+    // Opening a project blurs all the cards while they fade out. They stay where they are.
     gl.uniform1f(uniforms.blur, wheel.openBlur * during(openness, wheel.cardBlur))
     gl.uniform1f(uniforms.opacity, 1 - during(openness, wheel.cardFade))
     gl.uniform1f(uniforms.bend, bend)
@@ -349,30 +334,7 @@ export function createWheel(options: WheelOptions) {
 
     gl.uniform2f(uniforms.cardSize, card.width, card.height)
     gl.uniform2f(uniforms.spill, 0, 0)
-    const cover = coverPlace()
-    if (!cover) {
-      drawCards(farToNear)
-      return
-    }
-    drawCards(farToNear.filter((item) => item.card !== cards[study!]))
-
-    // The opened card stays solid, and grows until it fills the cover. The shader crops
-    // the picture to the card's shape, the same way object-fit: cover does on the page.
-    // The case study then fades in on top of it.
-    const grown = growth(openness, closing)
-    gl.uniform2f(uniforms.center, between(x, cover.x, grown), between(y, cover.y, grown))
-    gl.uniform2f(
-      uniforms.cardSize,
-      between(card.width, cover.width, grown),
-      between(card.height, cover.height, grown),
-    )
-    // The cover has square corners. At least 1, because the shader divides by it.
-    gl.uniform1f(uniforms.cornerReach, Math.max(1, between(cornerReach, 0, grown)))
-    // A hill: 0 at the start, 1 halfway and 0 again at the end
-    const halfway = 4 * grown * (1 - grown)
-    gl.uniform1f(uniforms.blur, wheel.growBlur * halfway)
-    gl.uniform1f(uniforms.opacity, 1)
-    drawCards(farToNear.filter((item) => item.card === cards[study!]))
+    drawCards(farToNear)
   }
 
   // ---------- The loop: once per screen refresh, but only while there is something new ----------
@@ -393,6 +355,8 @@ export function createWheel(options: WheelOptions) {
 
   function showStudy(index: number | null) {
     study = index
+    // Before it is on the page, or it would flash up at full strength for a moment
+    onStudyFade(during(openness, wheel.studyFade))
     onStudyChange(index)
   }
 
@@ -406,7 +370,7 @@ export function createWheel(options: WheelOptions) {
     const goal = wanted !== null && study === wanted ? 1 : 0
     if (openness === goal) return
     // The page takes a moment to build. Start once the video is on it, or a slow phone would
-    // skip the fastest part of the zoom.
+    // skip the start of the animation.
     if (goal === 1 && !cards[wanted!].video.isConnected) return
     const duration = goal === 1 ? wheel.openDuration : wheel.closeDuration
     openness = stepOpenness(openness, goal, dt, duration)
@@ -512,20 +476,6 @@ export function createWheel(options: WheelOptions) {
   /** Opens a project, or closes it with null. It animates, unless the wheel hasn't started yet. */
   function setOpen(index: number | null) {
     if (index === wanted) return
-    if (index !== null) {
-      // From the wheel its card travels. From another case study there is no card to see.
-      if (openness === 0) {
-        travels = true
-        closing = false
-      } else if (index !== study) {
-        travels = false
-      }
-    } else if (openness === 1) {
-      closing = true
-      // Closing: only travel back if the cover hasn't been scrolled out of view
-      const cover = findCover()
-      travels = cover !== null && cover.getBoundingClientRect().bottom > 0
-    }
     wanted = index
     if (index !== null) {
       // Bring its card to the front. From another case study, nobody sees it jump.
@@ -543,7 +493,6 @@ export function createWheel(options: WheelOptions) {
       openness = index === null ? 0 : 1
       bend = 0
       showStudy(index)
-      onStudyFade(openness)
     }
     wake()
   }
