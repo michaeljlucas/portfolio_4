@@ -1,6 +1,6 @@
 .tile {
   composes: smoothCorners from '../../styles/surfaces.module.css';
-  --corner: var(--radius-feature);
+  --corner: var(--radius-inset);
   display: flex;
   flex-direction: column;
   /* The label stays at the top and the text at the bottom. The gap is the least they can have. */

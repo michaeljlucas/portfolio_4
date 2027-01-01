@@ -7,9 +7,9 @@
 
 .image,
 .empty {
-  composes: smoothCorners from '../../styles/surfaces.module.css';
-  --corner: var(--radius-media);
   width: 100%;
+  /* The same line as between the sections, so a picture in the page's color still has an edge */
+  border: var(--stroke-default) solid var(--color-border-default);
   background: var(--color-bg-card);
 }
 
@@ -21,8 +21,6 @@
 
 /* The button around the picture has no looks of its own */
 .open {
-  composes: smoothCorners from '../../styles/surfaces.module.css';
-  --corner: var(--radius-media);
   /* So the hidden words inside stay with the picture */
   position: relative;
   display: block;
@@ -61,12 +59,6 @@
 }
 
 @media (max-width: 640px) {
-  .image,
-  .open,
-  .empty {
-    --corner: var(--radius-inset);
-  }
-
   /* At the very top of the screen, from one edge to the other. It lies behind the navigation
      and the title: see .overPicture in CaseStudy, which also sets the height. */
   .intro {
@@ -94,7 +86,6 @@
   }
 
   .intro .image {
-    --corner: 0px;
     height: 100%;
     /* Taller than the picture is, so its sides are cut off */
     object-fit: cover;

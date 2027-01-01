@@ -1,6 +1,7 @@
 .card {
   composes: smoothCorners from '../../styles/surfaces.module.css';
-  --corner: var(--radius-feature);
+  /* The same corners as the tiles */
+  --corner: var(--radius-inset);
   display: flex;
   align-items: center;
   gap: var(--space-2xl);
@@ -72,8 +73,6 @@
 }
 
 .picture {
-  composes: smoothCorners from '../../styles/surfaces.module.css';
-  --corner: var(--radius-media);
   flex: none;
   width: min(360px, 42%);
   /* The shape of the videos, so nothing is cropped */
@@ -84,7 +83,6 @@
 
 @media (max-width: 640px) {
   .card {
-    --corner: var(--radius-panel);
     /* The picture goes on top */
     flex-direction: column-reverse;
     align-items: stretch;
@@ -93,7 +91,6 @@
   }
 
   .picture {
-    --corner: var(--radius-inset);
     width: 100%;
   }
 }

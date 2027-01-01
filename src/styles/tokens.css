@@ -32,11 +32,6 @@
   --indigo-400: #707ee7;
   --indigo-700: #4054b8;
 
-  /* From the projects' own brands, for the video at the top of a case study */
-  --brand-green: #30e080;
-  --brand-red: #e41e24;
-  --brand-blue: #42a8de;
-
   --pastel-mint: #cfe8da;
   --pastel-sky: #cbe6f1;
   --pastel-apricot: #f8e1bf;
@@ -376,7 +371,6 @@
 */
 [data-project] {
   --project-tint: var(--neutral-50);
-  --project-cover: var(--color-bg-accent);
   --project-on-tint: var(--neutral-900);
   --project-on-tint-muted: var(--neutral-700);
   /* Marks where you are, in the pills and the section names */
@@ -390,17 +384,14 @@
 
 [data-project='create-3'] {
   --project-tint: var(--pastel-mint);
-  --project-cover: var(--brand-green);
 }
 
 [data-project='cnn-newsource'] {
   --project-tint: var(--pastel-sky);
-  --project-cover: var(--brand-red);
 }
 
 [data-project='insellerate'] {
   --project-tint: var(--pastel-apricot);
-  --project-cover: var(--brand-blue);
 }
 
 [data-project='360-estates'] {
@@ -409,5 +400,4 @@
 
 [data-project='insellerate-marketing'] {
   --project-tint: var(--pastel-periwinkle);
-  --project-cover: var(--brand-blue);
 }

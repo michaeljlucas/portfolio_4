@@ -5,8 +5,6 @@
 }
 
 .row {
-  composes: smoothCorners from '../../styles/surfaces.module.css';
-  --corner: var(--radius-media);
   /* So a slide's position is counted from here */
   position: relative;
   display: flex;
@@ -69,7 +67,6 @@
 /* Phones swipe instead */
 @media (max-width: 640px) {
   .row {
-    --corner: var(--radius-inset);
     gap: var(--space-md);
   }
 

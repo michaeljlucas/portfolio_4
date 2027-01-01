@@ -32,7 +32,7 @@
 }
 
 /*
-  There are two shapes: circles and pills for things you press, big soft tiles for content.
+  There are two shapes: circles and pills for things you press, nearly square tiles for content.
   "View case study" is the exception: it has smooth corners, like the navigation.
   A pill is round already, so it doesn't need smooth corners.
 */

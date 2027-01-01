@@ -54,17 +54,14 @@
   object-fit: cover;
 }
 
-/* Tints the video in the project's color. Two layers: one over all of it, and a darker
-   one that comes in behind the title, so white is easy to read on the light colors too. */
+/* Darkens the video so white text is easy to read on any of them. Two layers:
+   one over all of it, and one that comes in behind the title. */
 .cover::after {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(
-      transparent 35%,
-      color-mix(in srgb, var(--project-cover) 35%, var(--color-bg-scrim)) 80%
-    ),
-    color-mix(in srgb, var(--project-cover) 57%, transparent);
+    linear-gradient(transparent 35%, var(--color-bg-scrim) 80%),
+    color-mix(in srgb, var(--color-bg-scrim) 85%, transparent);
   content: '';
 }
 
