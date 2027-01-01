@@ -20,6 +20,12 @@
   box-shadow: 0 12px 40px var(--color-shadow-float);
 }
 
+/* Solid in a case study, or the color of its video would shine through. Naming both classes
+   makes this stronger than the glass from surfaces.module.css. */
+.sidebar.inCaseStudy {
+  background-color: var(--color-bg-card);
+}
+
 /* The links take the rest of the height, so the settings can sit at the bottom */
 .drop {
   flex: 1;

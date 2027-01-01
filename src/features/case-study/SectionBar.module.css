@@ -6,7 +6,7 @@
 }
 
 @media (max-width: 1023px) {
-  /* The same glass, shape and place as the main navigation. On tablets it is beside that. */
+  /* The same shape and place as the main navigation. On tablets it is beside that. */
   .bar {
     composes: panel from '../../styles/surfaces.module.css';
     position: fixed;
@@ -20,6 +20,11 @@
     box-shadow: 0 12px 40px var(--color-shadow-float);
   }
 
+  /* Solid, like the navigation. Naming the element too makes this stronger than the glass. */
+  nav.bar {
+    background-color: var(--color-bg-card);
+  }
+
   /* One sheet of glass behind this bar and the navigation, which fades out below them */
   .glass {
     --fade: var(--space-2xl);
@@ -28,8 +33,7 @@
     inset: 0 0 auto;
     display: block;
     height: calc(var(--bar-top) + var(--bar-height) + var(--fade));
-    /* Half as strong as the bars. The two lie on top of each other, and would look solid. */
-    background: color-mix(in srgb, var(--color-glass-surface) 50%, transparent);
+    background: var(--color-glass-surface);
     /* Dimmed, so text stays readable over a white picture */
     backdrop-filter: blur(26px) saturate(1.7) brightness(var(--section-glass-brightness));
     /* A mask shows the glass where it is black and hides it where it is transparent.

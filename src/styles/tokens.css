@@ -47,7 +47,6 @@
   --alpha-black-10: rgb(0 0 0 / 10%);
   --alpha-black-16: rgb(0 0 0 / 16%);
   --alpha-white-86: rgb(255 255 255 / 86%);
-  --alpha-white-70: rgb(255 255 255 / 70%);
   --alpha-white-6: rgb(255 255 255 / 6%);
   --alpha-white-12: rgb(255 255 255 / 12%);
   --alpha-gray-12: rgb(187 187 187 / 12%);
@@ -234,7 +233,7 @@
   --color-shadow-ambient: var(--alpha-black-5);
   --color-shadow-float: var(--alpha-black-10);
 
-  --color-glass-surface: var(--alpha-white-70);
+  --color-glass-surface: var(--alpha-white-86);
   --color-glass-border: var(--alpha-black-10);
   --color-glass-highlight: var(--alpha-white-60);
   --color-glass-item: var(--alpha-black-5);
